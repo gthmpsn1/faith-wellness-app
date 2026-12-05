@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getCurrentProfile } from "@/lib/profiles";
 import { getWeightHistory } from "@/app/actions/weighin";
 import { calcBmi, calcTargetDate } from "@/lib/weight-math";
+import { formatWeight } from "@/lib/format";
 import { WeightChart } from "@/components/WeightChart";
 import { GoalsForm } from "@/components/GoalsForm";
 
@@ -53,7 +54,7 @@ export default async function WeightPage() {
           <div className="space-y-5">
             <div className="rounded-2xl border-2 border-slate-200 bg-slate-50 p-4">
               <div className="flex items-baseline justify-between mb-3">
-                <span className="text-2xl font-bold text-slate-800">{latest.weightLb} lbs</span>
+                <span className="text-2xl font-bold text-slate-800">{formatWeight(latest.weightLb)} lbs</span>
                 {percentLost > 0 && (
                   <span className="text-sm font-semibold text-green-700">
                     {percentLost.toFixed(1)}% lost

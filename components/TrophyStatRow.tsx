@@ -10,13 +10,19 @@ const STATS: { label: string; icon: AppIconName }[] = [
 
 /**
  * Matches the mockup's icon-and-number row, plus a "Versus" column for the
- * head-to-head match-up feature. Stubbed at 0 until the Leaderboards /
- * Versus Match-Up phases compute real counts — the layout is real, the
- * numbers aren't yet.
+ * head-to-head match-up feature. Daily/Weekly/Monthly are computed live
+ * (see getTrophyCounts); Versus and All-Time are still stubbed at 0 until
+ * the Versus Match-Up / Leaderboards phases exist.
  */
-export function TrophyStatRow({ values = [0, 0, 0, 0, 0] }: { values?: [number, number, number, number, number] }) {
-  return (
-    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-3 grid grid-cols-5 gap-1 text-center">
+export function TrophyStatRow({
+  values = [0, 0, 0, 0, 0],
+  bare = false,
+}: {
+  values?: [number, number, number, number, number];
+  bare?: boolean;
+}) {
+  const grid = (
+    <div className="grid grid-cols-5 gap-1 text-center">
       {STATS.map(({ label, icon }, i) => (
         <div key={label}>
           <p className="text-xs font-semibold text-slate-500 leading-tight">{label}</p>
@@ -26,4 +32,8 @@ export function TrophyStatRow({ values = [0, 0, 0, 0, 0] }: { values?: [number, 
       ))}
     </div>
   );
+
+  if (bare) return grid;
+
+  return <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-3">{grid}</div>;
 }

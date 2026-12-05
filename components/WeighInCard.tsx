@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { logWeighIn } from "@/app/actions/weighin";
+import { formatWeight } from "@/lib/format";
 
 /**
  * Quick weigh-in entry. Collapses to a read-only display once logged for
@@ -108,7 +109,9 @@ export function WeighInCard({
       )}
 
       {!editing && (
-        <p className="text-5xl font-extrabold text-slate-900 tracking-tight">{savedWeight} lbs</p>
+        <p className="text-5xl font-extrabold text-slate-900 tracking-tight">
+          {savedWeight != null ? formatWeight(savedWeight) : "--"} lbs
+        </p>
       )}
       {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
 

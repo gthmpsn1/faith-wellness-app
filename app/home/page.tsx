@@ -4,9 +4,10 @@ import Link from "next/link";
 import { getCurrentProfile } from "@/lib/profiles";
 import { getTodayHabits, getCurrentStreak } from "@/app/actions/habits";
 import { getWeightHistory, getFamilyRank } from "@/app/actions/weighin";
+import { getTrophyCounts } from "@/app/actions/trophies";
 import { calcProgressToGoalPct } from "@/lib/weight-math";
 import { timeOfDayGreeting } from "@/lib/dates";
-import { ordinal } from "@/lib/format";
+import { ordinal, formatWeight } from "@/lib/format";
 import { pickDailyVerse, bibleGatewayUrl } from "@/lib/verses";
 import { Avatar } from "@/components/Avatar";
 import { AppHeader } from "@/components/AppHeader";
@@ -49,11 +50,12 @@ export default async function HomePage() {
   const profile = await getCurrentProfile();
   if (!profile) redirect("/");
 
-  const [habits, history, streak, familyRank] = await Promise.all([
+  const [habits, history, streak, familyRank, trophies] = await Promise.all([
     getTodayHabits(),
     getWeightHistory(),
     getCurrentStreak(),
     getFamilyRank(),
+    getTrophyCounts(),
   ]);
 
   const lastPoint = history.points[history.points.length - 1];
@@ -78,8 +80,8 @@ export default async function HomePage() {
             <div className="flex items-center gap-3">
               <Avatar photoUrl={profile.photo_url} displayName={profile.display_name} size={56} />
               <div>
-                <p className="text-xs text-slate-500 leading-tight">{greeting},</p>
-                <p className="font-bold text-xl text-slate-800 leading-tight">{profile.display_name}</p>
+                <p className="text-base text-slate-500 leading-tight">{greeting},</p>
+                <p className="font-bold text-3xl text-slate-800 leading-tight">{profile.display_name}</p>
                 {familyRank && (
                   <p className="text-xs font-semibold text-green-700 leading-tight mt-0.5">
                     {ordinal(familyRank.place)} Place
@@ -93,29 +95,35 @@ export default async function HomePage() {
           {/* Daily verse */}
           <VerseCard text={verse.text} reference={verse.reference} url={bibleGatewayUrl(verse.reference)} />
 
-          {/* Trophy stat row (stubbed until the Leaderboards phase) */}
-          <TrophyStatRow />
+          {/* Trophy stat row — Daily/Weekly/Monthly computed live; Versus/All-Time still stubbed */}
+          <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-3">
+            <h3 className="font-bold text-base text-slate-800 px-1 mb-2">My Trophies</h3>
+            <TrophyStatRow values={[trophies.daily, trophies.weekly, trophies.monthly, 0, 0]} bare />
+          </div>
 
           {/* Progress ring + quick stats, or a first-weigh-in prompt */}
           {lastPoint ? (
-            <div id="quick-log" className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 flex items-center gap-4">
-              <ProgressRing percent={progressPct ?? 0} label="to goal" />
-              <div className="flex-1 space-y-2.5 text-sm">
-                <StatRow
-                  icon={<AppIcon name="weight-scale" size={56} />}
-                  label="Current Weight"
-                  value={`${lastWeightLb} lb`}
-                />
-                <StatRow
-                  icon={<AppIcon name="percent-to-goal" size={56} />}
-                  label="Goal Weight"
-                  value={history.goalWeightLb ? `${history.goalWeightLb} lb` : "Not set"}
-                />
-                <StatRow
-                  icon={<AppIcon name="calendar-date" size={56} />}
-                  label="Weekly Goal"
-                  value={history.weeklyPaceLb ? `Lose ${history.weeklyPaceLb} lb` : "Not set"}
-                />
+            <div id="quick-log" className="rounded-2xl bg-white border border-slate-200 shadow-sm px-4 py-2.5">
+              <h3 className="font-bold text-base text-slate-800 mb-1.5">My Weight Loss Goal</h3>
+              <div className="flex items-center gap-4">
+                <ProgressRing percent={progressPct ?? 0} label="to goal" />
+                <div className="flex-1 space-y-2.5 text-sm">
+                  <StatRow
+                    icon={<AppIcon name="weight-scale" size={56} />}
+                    label="Current Weight"
+                    value={`${formatWeight(lastWeightLb!)} lb`}
+                  />
+                  <StatRow
+                    icon={<AppIcon name="percent-to-goal" size={56} />}
+                    label="Goal Weight"
+                    value={history.goalWeightLb ? `${formatWeight(history.goalWeightLb)} lb` : "Not set"}
+                  />
+                  <StatRow
+                    icon={<AppIcon name="calendar-date" size={56} />}
+                    label="Weekly Goal"
+                    value={history.weeklyPaceLb ? `Lose ${formatWeight(history.weeklyPaceLb)} lb` : "Not set"}
+                  />
+                </div>
               </div>
             </div>
           ) : (

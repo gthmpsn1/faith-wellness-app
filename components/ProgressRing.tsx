@@ -32,7 +32,7 @@ export function ProgressRing({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-2xl font-bold text-slate-800">{Math.round(clamped)}%</span>
+        <span className="text-4xl font-extrabold text-slate-900">{Math.round(clamped)}%</span>
         <span className="text-xs text-slate-500">{label}</span>
       </div>
     </div>

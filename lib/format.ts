@@ -1,3 +1,8 @@
+/** Weight values always display to one decimal place (e.g. 160 -> "160.0"). */
+export function formatWeight(lb: number | string): string {
+  return Number(lb).toFixed(1);
+}
+
 /** 1 -> "1st", 2 -> "2nd", 3 -> "3rd", 4 -> "4th", 11-13 -> "th", etc. */
 export function ordinal(n: number): string {
   const rem100 = n % 100;
