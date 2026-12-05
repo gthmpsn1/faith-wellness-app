@@ -43,7 +43,7 @@ export function MonthlyChallenge({
       <div className="px-5 py-5 bg-black">
         <h3 className="font-extrabold text-2xl text-white leading-tight">Monthly Challenge</h3>
         <p className="text-sm text-slate-300 mt-0.5">
-          Whoever completes the most Daily Challenges in a month gets the trophy.
+          Complete the most Daily Challenges in a month – get the trophy. 😎
         </p>
       </div>
 
