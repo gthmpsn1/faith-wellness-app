@@ -28,9 +28,7 @@ export function WeeklyChallenges({
     <div className="rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-sm">
       <div className="px-5 py-5 bg-amber-500">
         <h3 className="font-extrabold text-2xl text-white leading-tight">Weekly Challenges</h3>
-        <p className="text-sm text-amber-50 mt-0.5">
-          {dailyTarget} days each of Water, Weight &amp; Devotion, plus 3 workouts, earns a trophy.
-        </p>
+        <p className="text-sm text-amber-50 mt-0.5">Complete all to earn a weekly trophy.</p>
       </div>
 
       <div className="divide-y divide-slate-100">
