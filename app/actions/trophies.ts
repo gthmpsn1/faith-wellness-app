@@ -20,18 +20,21 @@ function monthKey(dateStr: string): string {
   return dateStr.slice(0, 7); // "YYYY-MM"
 }
 
-/** How many of the week's 7 days need to be a daily win to earn the weekly trophy. */
+/** How many days (out of 7) each of Water/Weight/Devotion needs to hit, per week, for the weekly trophy. */
 const WEEKLY_DAILY_TARGET = 5;
-/** How many workout taps (per week) are needed to earn the weekly trophy. */
+/** How many workout taps (per week) are needed for the weekly trophy. */
 const WEEKLY_WORKOUT_TARGET = 3;
 
 /**
  * Trophy rules (all computed live — nothing is separately stored):
  *
  * - Daily win: water fully logged (4/4), devotion done, and a weigh-in,
- *   all on the same calendar day.
- * - Weekly win: at least 5 of the week's 7 days are a daily win, AND
- *   that week's workout taps are complete (3/3).
+ *   all on the SAME calendar day.
+ * - Weekly win: Water, Weight and Devotion each hit on at least 5 of the
+ *   week's 7 days — independently, not necessarily the same 5 days — AND
+ *   that week's workout taps are complete (3/3). So someone can earn the
+ *   weekly trophy even in a week where they never landed a daily trophy,
+ *   as long as each category separately reaches 5 days.
  * - Monthly win: every week that starts within a fully-elapsed month is
  *   a weekly win.
  *
@@ -52,12 +55,17 @@ export async function getTrophyCounts(): Promise<TrophyCounts> {
 
   const weighInDates = new Set(weighInRows.map((r) => r.d as string));
 
-  const dailyWin = new Set<string>();
+  const dailyWin = new Set<string>(); // all three the same day (the daily trophy)
+  const waterWin = new Set<string>(); // water fully logged (4/4) that day
+  const devotionWin = new Set<string>(); // devotion done that day
+
   for (const r of habitRows) {
     const d = r.d as string;
-    if ((r.water_count as number) === 4 && r.devotion_done === true && weighInDates.has(d)) {
-      dailyWin.add(d);
-    }
+    const waterDone = (r.water_count as number) === 4;
+    const devotionDone = r.devotion_done === true;
+    if (waterDone) waterWin.add(d);
+    if (devotionDone) devotionWin.add(d);
+    if (waterDone && devotionDone && weighInDates.has(d)) dailyWin.add(d);
   }
 
   const workoutTapsByWeek = new Map<string, number>();
@@ -76,11 +84,24 @@ export async function getTrophyCounts(): Promise<TrophyCounts> {
   const weeklyWin = new Set<string>();
   for (const weekStart of candidateWeeks) {
     if (weekStart >= currentWeekStart) continue; // week still in progress
-    let winDays = 0;
+
+    let waterDays = 0;
+    let weightDays = 0;
+    let devotionDays = 0;
     for (let i = 0; i < 7; i++) {
-      if (dailyWin.has(addDaysToDateString(weekStart, i))) winDays++;
+      const d = addDaysToDateString(weekStart, i);
+      if (waterWin.has(d)) waterDays++;
+      if (weighInDates.has(d)) weightDays++;
+      if (devotionWin.has(d)) devotionDays++;
     }
-    if (winDays >= WEEKLY_DAILY_TARGET && workoutTapsByWeek.get(weekStart) === WEEKLY_WORKOUT_TARGET) {
+
+    const workoutTaps = workoutTapsByWeek.get(weekStart) ?? 0;
+    if (
+      waterDays >= WEEKLY_DAILY_TARGET &&
+      weightDays >= WEEKLY_DAILY_TARGET &&
+      devotionDays >= WEEKLY_DAILY_TARGET &&
+      workoutTaps === WEEKLY_WORKOUT_TARGET
+    ) {
       weeklyWin.add(weekStart);
     }
   }
@@ -103,16 +124,19 @@ export async function getTrophyCounts(): Promise<TrophyCounts> {
 }
 
 export type WeeklyProgress = {
-  dailyCompleteDays: number; // 0-7, how many days THIS week (so far) hit the daily win
-  dailyTarget: number; // WEEKLY_DAILY_TARGET
+  waterDays: number; // 0-7, days THIS week (so far) water hit 4/4
+  weightDays: number; // 0-7, days THIS week a weigh-in was logged
+  devotionDays: number; // 0-7, days THIS week devotion was done
+  dailyTarget: number; // WEEKLY_DAILY_TARGET — applies to water/weight/devotion
   workoutTaps: number; // 0-3, this week
   workoutTarget: number; // WEEKLY_WORKOUT_TARGET
 };
 
 /**
  * Live progress for the CURRENT (in-progress) week — unlike getTrophyCounts
- * above, this doesn't wait for the week to finish. Powers the check-slot
- * rows on the Weekly Challenges card.
+ * above, this doesn't wait for the week to finish, and tracks Water/Weight/
+ * Devotion independently (not as a combined daily win). Powers the
+ * check-slot rows on the Weekly Challenges card.
  */
 export async function getWeeklyProgress(): Promise<WeeklyProgress> {
   const profileId = await requireProfileId();
@@ -132,17 +156,18 @@ export async function getWeeklyProgress(): Promise<WeeklyProgress> {
     sql`select taps from workout_taps where profile_id = ${profileId} and week_start = ${weekStart}`,
   ]);
 
-  const weighInDates = new Set(weighInRows.map((r) => r.d as string));
-  let dailyCompleteDays = 0;
+  let waterDays = 0;
+  let devotionDays = 0;
   for (const r of habitRows) {
-    const d = r.d as string;
-    if ((r.water_count as number) === 4 && r.devotion_done === true && weighInDates.has(d)) {
-      dailyCompleteDays++;
-    }
+    if ((r.water_count as number) === 4) waterDays++;
+    if (r.devotion_done === true) devotionDays++;
   }
+  const weightDays = weighInRows.length; // unique(profile_id, logged_date) — at most one row per day
 
   return {
-    dailyCompleteDays,
+    waterDays,
+    weightDays,
+    devotionDays,
     dailyTarget: WEEKLY_DAILY_TARGET,
     workoutTaps: (workoutRows[0]?.taps as number | undefined) ?? 0,
     workoutTarget: WEEKLY_WORKOUT_TARGET,

@@ -139,7 +139,9 @@ export default async function HomePage() {
           />
 
           <WeeklyChallenges
-            dailyCompleteDays={weeklyProgress.dailyCompleteDays}
+            waterDays={weeklyProgress.waterDays}
+            weightDays={weeklyProgress.weightDays}
+            devotionDays={weeklyProgress.devotionDays}
             dailyTarget={weeklyProgress.dailyTarget}
             workoutTaps={weeklyProgress.workoutTaps}
           />

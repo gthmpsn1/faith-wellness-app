@@ -3,16 +3,24 @@ import { WorkoutTracker } from "./WorkoutTracker";
 
 /**
  * "Weekly Challenges" — solid-gold header (no icon, no illustration) over
- * two rows: a read-only Daily Challenges progress row (check-slots, one
- * per day needed) and the tappable Exercise row. Earning the weekly
- * trophy needs both: 5 days of daily challenges AND 3 workouts.
+ * the same categories as Today's Challenges (Water, Weight, Devotion),
+ * each tracked independently across the week, plus Exercise. Unlike the
+ * daily trophy, these don't need to land on the same day — 5 water days,
+ * 5 weight days and 5 devotion days (any days) plus 3 workouts earns the
+ * weekly trophy, even in a week with no daily trophy at all. Water/
+ * Weight/Devotion update live from daily input; Exercise is its own
+ * weekly tap counter (there's no "daily exercise" to derive it from).
  */
 export function WeeklyChallenges({
-  dailyCompleteDays,
+  waterDays,
+  weightDays,
+  devotionDays,
   dailyTarget,
   workoutTaps,
 }: {
-  dailyCompleteDays: number;
+  waterDays: number;
+  weightDays: number;
+  devotionDays: number;
   dailyTarget: number;
   workoutTaps: number;
 }) {
@@ -21,17 +29,31 @@ export function WeeklyChallenges({
       <div className="px-5 py-5 bg-amber-500">
         <h3 className="font-extrabold text-2xl text-white leading-tight">Weekly Challenges</h3>
         <p className="text-sm text-amber-50 mt-0.5">
-          Complete {dailyTarget} days of daily challenges and 3 workouts to earn a trophy.
+          {dailyTarget} days each of Water, Weight &amp; Devotion, plus 3 workouts, earns a trophy.
         </p>
       </div>
 
       <div className="divide-y divide-slate-100">
         <WeeklyProgressRow
-          icon="daily-trophy"
-          title="Daily Challenges"
+          icon="water"
+          title="Water"
           subtitle={`${dailyTarget} days needed this week.`}
           total={dailyTarget}
-          filled={dailyCompleteDays}
+          filled={waterDays}
+        />
+        <WeeklyProgressRow
+          icon="weight-scale"
+          title="Weight"
+          subtitle={`${dailyTarget} days needed this week.`}
+          total={dailyTarget}
+          filled={weightDays}
+        />
+        <WeeklyProgressRow
+          icon="devotion-bible"
+          title="Devotion"
+          subtitle={`${dailyTarget} days needed this week.`}
+          total={dailyTarget}
+          filled={devotionDays}
         />
         <WorkoutTracker initialTaps={workoutTaps} />
       </div>
