@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { getCurrentProfile } from "@/lib/profiles";
-import { getTodayHabits, getCurrentStreak } from "@/app/actions/habits";
+import { getTodayHabits } from "@/app/actions/habits";
 import { getWeightHistory, getFamilyRank } from "@/app/actions/weighin";
-import { getTrophyCounts, getWeeklyProgress } from "@/app/actions/trophies";
+import { getTrophyCounts, getWeeklyProgress, getMonthlyProgress } from "@/app/actions/trophies";
 import { calcProgressToGoalPct } from "@/lib/weight-math";
 import { timeOfDayGreeting } from "@/lib/dates";
 import { ordinal, formatWeight } from "@/lib/format";
@@ -15,11 +14,9 @@ import { BottomNav } from "@/components/BottomNav";
 import { VerseCard } from "@/components/VerseCard";
 import { TrophyStatRow } from "@/components/TrophyStatRow";
 import { ProgressRing } from "@/components/ProgressRing";
-import { MotivationalBanner } from "@/components/MotivationalBanner";
-import { StreakBanner } from "@/components/StreakBanner";
 import { DailyChallenges } from "@/components/DailyChallenges";
 import { WeeklyChallenges } from "@/components/WeeklyChallenges";
-import { WeightChart } from "@/components/WeightChart";
+import { MonthlyChallenge } from "@/components/MonthlyChallenge";
 import { AppIcon } from "@/components/AppIcon";
 
 export const dynamic = "force-dynamic";
@@ -48,19 +45,17 @@ export default async function HomePage() {
   const profile = await getCurrentProfile();
   if (!profile) redirect("/");
 
-  const [habits, history, streak, familyRank, trophies, weeklyProgress] = await Promise.all([
+  const [habits, history, familyRank, trophies, weeklyProgress, monthlyProgress] = await Promise.all([
     getTodayHabits(),
     getWeightHistory(),
-    getCurrentStreak(),
     getFamilyRank(),
     getTrophyCounts(),
     getWeeklyProgress(),
+    getMonthlyProgress(),
   ]);
 
   const lastPoint = history.points[history.points.length - 1];
   const lastWeightLb = lastPoint?.weightLb ?? null;
-  const lbsLost =
-    history.startingWeightLb && lastPoint ? history.startingWeightLb - lastPoint.weightLb : 0;
   const progressPct =
     lastPoint != null
       ? calcProgressToGoalPct(history.startingWeightLb, lastPoint.weightLb, history.goalWeightLb)
@@ -146,24 +141,11 @@ export default async function HomePage() {
             workoutTaps={weeklyProgress.workoutTaps}
           />
 
-          {lbsLost > 0 && <MotivationalBanner lbsLost={lbsLost} />}
-
-          {history.points.length > 0 && (
-            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="font-semibold text-sm text-slate-700 flex items-center gap-1.5">
-                  <AppIcon name="weight-history" size={16} />
-                  Weight History
-                </h3>
-                <Link href="/weight" className="text-xs font-medium text-green-700 hover:text-green-800">
-                  See all →
-                </Link>
-              </div>
-              <WeightChart points={history.points} goalWeightLb={history.goalWeightLb} />
-            </div>
-          )}
-
-          {streak > 0 && <StreakBanner days={streak} />}
+          <MonthlyChallenge
+            daysInMonth={monthlyProgress.daysInMonth}
+            today={monthlyProgress.today}
+            completedDays={monthlyProgress.completedDays}
+          />
         </div>
       </main>
       <BottomNav />

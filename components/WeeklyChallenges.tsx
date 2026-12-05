@@ -27,7 +27,7 @@ export function WeeklyChallenges({
   return (
     <div className="rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-sm">
       <div className="px-5 py-5 bg-amber-500">
-        <h3 className="font-extrabold text-2xl text-white leading-tight">Weekly Challenges</h3>
+        <h3 className="font-extrabold text-2xl text-white leading-tight">Weekly Challenge</h3>
         <p className="text-sm text-amber-50 mt-0.5">Complete all to earn a weekly trophy.</p>
       </div>
 

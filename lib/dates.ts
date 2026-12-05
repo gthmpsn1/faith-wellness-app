@@ -41,6 +41,18 @@ export function yesterdayDateString(): string {
   return addDaysToDateString(todayDateString(), -1);
 }
 
+/** First day of the month containing the given YYYY-MM-DD date, as YYYY-MM-DD. */
+export function monthStartDateString(dateString: string): string {
+  return `${dateString.slice(0, 7)}-01`;
+}
+
+/** Number of days (28-31) in the month containing the given YYYY-MM-DD date. */
+export function daysInMonthForDateString(dateString: string): number {
+  const [year, month] = dateString.split("-").map(Number);
+  // Day 0 of next month rolls back to the last day of this month.
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
 /** Monday of the ISO week containing the given YYYY-MM-DD date, as YYYY-MM-DD. */
 export function weekStartDateString(dateString: string): string {
   const d = new Date(`${dateString}T00:00:00Z`);

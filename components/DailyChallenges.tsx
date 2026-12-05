@@ -33,7 +33,7 @@ export function DailyChallenges({
           className="object-cover"
         />
         <div className="relative">
-          <h3 className="font-extrabold text-2xl text-slate-900 leading-tight">Today&apos;s Challenges</h3>
+          <h3 className="font-extrabold text-2xl text-slate-900 leading-tight">Daily Challenge</h3>
           <p className="text-sm text-slate-600 mt-0.5">Tap each one as you complete it.</p>
         </div>
       </div>
