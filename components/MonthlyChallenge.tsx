@@ -40,9 +40,11 @@ export function MonthlyChallenge({
 
   return (
     <div className="rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-sm">
-      <div className="px-5 py-5 bg-emerald-700">
+      <div className="px-5 py-5 bg-black">
         <h3 className="font-extrabold text-2xl text-white leading-tight">Monthly Challenge</h3>
-        <p className="text-sm text-emerald-50 mt-0.5">1st place each month earns a monthly trophy.</p>
+        <p className="text-sm text-slate-300 mt-0.5">
+          Based on completing the Daily Challenge — 1st place each month earns a monthly trophy.
+        </p>
       </div>
 
       <div className="px-5 py-4">
