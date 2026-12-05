@@ -35,7 +35,7 @@ export function BottomNav() {
         <Link
           href="/versus"
           aria-label="Versus"
-          className="relative -mt-7 flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-b from-green-200 to-white shadow-[0_0_0_6px_rgba(22,163,74,0.15),0_6px_16px_rgba(22,163,74,0.35)]"
+          className="relative -mt-7 flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-b from-white to-green-200 shadow-[0_0_0_6px_rgba(22,163,74,0.15),0_6px_16px_rgba(22,163,74,0.35)]"
         >
           <AppIcon name="versus" size={48} />
         </Link>

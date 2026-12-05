@@ -17,10 +17,7 @@ import { TrophyStatRow } from "@/components/TrophyStatRow";
 import { ProgressRing } from "@/components/ProgressRing";
 import { MotivationalBanner } from "@/components/MotivationalBanner";
 import { StreakBanner } from "@/components/StreakBanner";
-import { WeighInCard } from "@/components/WeighInCard";
-import { WaterTracker } from "@/components/WaterTracker";
-import { WorkoutTracker } from "@/components/WorkoutTracker";
-import { DevotionCheckbox } from "@/components/DevotionCheckbox";
+import { DailyChallenges } from "@/components/DailyChallenges";
 import { WeightChart } from "@/components/WeightChart";
 import { AppIcon } from "@/components/AppIcon";
 
@@ -132,10 +129,13 @@ export default async function HomePage() {
             </div>
           )}
 
-          <WeighInCard weighedInToday={habits.weighedInToday} lastWeightLb={lastWeightLb} />
-          <WaterTracker initialCount={habits.waterCount} />
-          <WorkoutTracker initialTaps={habits.workoutTaps} />
-          <DevotionCheckbox initialDone={habits.devotionDone} />
+          <DailyChallenges
+            waterCount={habits.waterCount}
+            weighedInToday={habits.weighedInToday}
+            lastWeightLb={lastWeightLb}
+            devotionDone={habits.devotionDone}
+            workoutTaps={habits.workoutTaps}
+          />
 
           {lbsLost > 0 && <MotivationalBanner lbsLost={lbsLost} />}
 

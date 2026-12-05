@@ -22,8 +22,8 @@ export function DevotionCheckbox({ initialDone }: { initialDone: boolean }) {
       type="button"
       onClick={toggle}
       disabled={isPending}
-      className={`w-full flex items-center gap-3 rounded-2xl border p-4 text-left shadow-sm transition ${
-        done ? "bg-green-100 border-green-400" : "bg-white border-slate-200"
+      className={`w-full flex items-center gap-3 rounded-xl p-3 text-left transition ${
+        done ? "bg-green-100" : "bg-slate-50"
       }`}
     >
       <AppIcon name={done ? "completed" : "devotion-bible"} size={28} />

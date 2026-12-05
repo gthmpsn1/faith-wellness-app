@@ -23,11 +23,11 @@ export function WorkoutTracker({ initialTaps }: { initialTaps: number }) {
   }
 
   return (
-    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4">
+    <div>
       <div className="flex items-center justify-between mb-3">
         <h3 className="font-semibold text-sm text-slate-700 flex items-center gap-1.5">
           <AppIcon name="exercise" size={16} />
-          Workouts this week
+          Exercise (30 min)
         </h3>
         <span className="text-xs text-slate-500">
           {taps}/3{taps === 3 ? " 🏆" : ""}
@@ -49,6 +49,7 @@ export function WorkoutTracker({ initialTaps }: { initialTaps: number }) {
           </button>
         ))}
       </div>
+      <p className="text-xs text-slate-500 mt-2">3 workouts are required this week.</p>
     </div>
   );
 }
