@@ -21,3 +21,15 @@ export function weekStartDateString(dateString: string): string {
   d.setUTCDate(d.getUTCDate() - diff);
   return d.toISOString().slice(0, 10);
 }
+
+/**
+ * Normalizes a date/timestamp column value to a plain YYYY-MM-DD string.
+ * The Postgres driver parses `date`/`timestamptz` columns into JS `Date`
+ * objects, not strings — rendering one of those directly as a JSX child
+ * throws ("Objects are not valid as a React child"), so every date read
+ * back from the database for display goes through this first.
+ */
+export function toDateString(value: unknown): string {
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  return String(value).slice(0, 10);
+}

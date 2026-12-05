@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { sql } from "@/lib/db";
 import { getSessionProfileId } from "@/lib/session";
-import { todayDateString } from "@/lib/dates";
+import { todayDateString, toDateString } from "@/lib/dates";
 import type { ActionResult } from "./profile";
 
 export type WeighInSummary = {
@@ -147,7 +147,7 @@ export async function getWeightHistory(): Promise<WeightHistory> {
     points: pointRows.map((r) => ({
       weightLb: r.weight_lb as number,
       waistIn: r.waist_in as number | null,
-      loggedDate: r.logged_date as string,
+      loggedDate: toDateString(r.logged_date),
     })),
     startingWeightLb: profile?.starting_weight_lb ?? null,
     goalWeightLb: profile?.goal_weight_lb ?? null,
@@ -155,7 +155,7 @@ export async function getWeightHistory(): Promise<WeightHistory> {
     heightIn: profile?.height_in ?? null,
     milestones: milestoneRows.map((r) => ({
       pct: r.milestone_pct as number,
-      earnedAt: r.earned_at as string,
+      earnedAt: toDateString(r.earned_at),
     })),
   };
 }
