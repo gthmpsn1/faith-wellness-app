@@ -33,3 +33,21 @@ export function toDateString(value: unknown): string {
   if (value instanceof Date) return value.toISOString().slice(0, 10);
   return String(value).slice(0, 10);
 }
+
+/**
+ * "Good morning/afternoon/evening" based on the Thompson family's own
+ * timezone (Pacific) rather than wherever the serverless function
+ * happens to run — this is a single-family app, not a multi-region one.
+ */
+export function timeOfDayGreeting(): string {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-US", {
+      hour: "numeric",
+      hour12: false,
+      timeZone: "America/Los_Angeles",
+    }).format(new Date())
+  );
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
+}

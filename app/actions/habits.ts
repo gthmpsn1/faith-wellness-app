@@ -103,3 +103,38 @@ export async function setWorkoutTaps(count: number): Promise<ActionResult<{ work
 
   return { ok: true, data: { workoutTaps: clamped } };
 }
+
+/**
+ * Current daily streak: consecutive days with at least some activity
+ * logged (water, devotion, or a weigh-in — workout taps are weekly, not
+ * daily, so they don't factor into a day-by-day streak). Today not
+ * having anything logged yet doesn't break the streak; it just means
+ * the streak is counted through yesterday until today's entry lands.
+ */
+export async function getCurrentStreak(): Promise<number> {
+  const profileId = await requireProfileId();
+
+  const rows = await sql`
+    select d from (
+      select log_date::text as d from daily_habit_logs
+      where profile_id = ${profileId} and (water_count > 0 or devotion_done = true)
+      union
+      select logged_date::text as d from weigh_ins
+      where profile_id = ${profileId}
+    ) activity
+  `;
+  const activeDates = new Set(rows.map((r) => r.d as string));
+
+  const today = todayDateString();
+  const cursor = new Date(`${today}T00:00:00Z`);
+  if (!activeDates.has(today)) {
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
+  }
+
+  let streak = 0;
+  while (activeDates.has(cursor.toISOString().slice(0, 10))) {
+    streak++;
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
+  }
+  return streak;
+}

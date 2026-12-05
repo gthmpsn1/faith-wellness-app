@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { setWaterCount } from "@/app/actions/habits";
+import { DropletIcon } from "./Icons";
 
 /**
  * 4 water-bottle icons. Tapping an unfilled bottle fills up through it;
@@ -21,9 +22,12 @@ export function WaterTracker({ initialCount }: { initialCount: number }) {
   }
 
   return (
-    <div className="rounded-2xl border-2 border-slate-200 bg-slate-50 p-4">
+    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="font-semibold text-sm text-slate-700">Water</h3>
+        <h3 className="font-semibold text-sm text-slate-700 flex items-center gap-1.5">
+          <DropletIcon className="w-4 h-4 text-sky-500" />
+          Water
+        </h3>
         <span className="text-xs text-slate-500">{count}/4 bottles</span>
       </div>
       <div className="flex gap-3">
@@ -34,13 +38,13 @@ export function WaterTracker({ initialCount }: { initialCount: number }) {
             onClick={() => tap(i)}
             disabled={isPending}
             aria-label={`${i < count ? "Undo" : "Log"} bottle ${i + 1}`}
-            className={`flex-1 aspect-square rounded-2xl text-2xl flex items-center justify-center border-2 transition ${
+            className={`flex-1 aspect-square rounded-2xl flex items-center justify-center border-2 transition ${
               i < count
-                ? "bg-sky-100 border-sky-400"
-                : "bg-white border-slate-200"
+                ? "bg-sky-100 border-sky-400 text-sky-500"
+                : "bg-white border-slate-200 text-slate-300"
             }`}
           >
-            💧
+            <DropletIcon className="w-6 h-6" />
           </button>
         ))}
       </div>

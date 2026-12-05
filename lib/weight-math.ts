@@ -23,3 +23,22 @@ export function calcTargetDate(
   target.setDate(target.getDate() + days);
   return target;
 }
+
+/**
+ * Percent of the way from starting weight to goal weight (0-100), for the
+ * Home screen's progress ring. Distinct from "percent of body weight
+ * lost" (used for milestones): this one is relative to how far this
+ * person specifically set out to go. Null if there's no goal set, or the
+ * goal isn't below the starting weight.
+ */
+export function calcProgressToGoalPct(
+  startingWeightLb: number | null,
+  currentWeightLb: number,
+  goalWeightLb: number | null
+): number | null {
+  if (!startingWeightLb || !goalWeightLb) return null;
+  const totalToLose = startingWeightLb - goalWeightLb;
+  if (totalToLose <= 0) return null;
+  const lostSoFar = startingWeightLb - currentWeightLb;
+  return Math.max(0, Math.min(100, (lostSoFar / totalToLose) * 100));
+}
