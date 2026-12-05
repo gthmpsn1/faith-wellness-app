@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { setWaterCount } from "@/app/actions/habits";
 import { AppIcon } from "./AppIcon";
+import { ChallengeStatus } from "./ChallengeStatus";
 
 /**
  * 4 water-bottle icons. Tapping an unfilled bottle fills up through it;
@@ -46,6 +47,7 @@ export function WaterTracker({ initialCount }: { initialCount: number }) {
           </button>
         ))}
       </div>
+      <ChallengeStatus done={count === 4} />
     </div>
   );
 }

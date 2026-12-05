@@ -13,6 +13,7 @@ export type AppIconName =
   | "exercise"
   | "devotion-bible"
   | "completed"
+  | "close"
   | "daily-trophy"
   | "weekly-trophy"
   | "monthly-trophy"

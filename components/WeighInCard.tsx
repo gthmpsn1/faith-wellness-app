@@ -4,6 +4,8 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { logWeighIn } from "@/app/actions/weighin";
 import { formatWeight } from "@/lib/format";
+import { AppIcon } from "./AppIcon";
+import { ChallengeStatus } from "./ChallengeStatus";
 
 /**
  * Quick weigh-in entry. Collapses to a read-only display once logged for
@@ -53,7 +55,10 @@ export function WeighInCard({
   return (
     <div>
       <div className="flex items-center justify-between mb-3">
-        <h3 className="font-semibold text-sm text-slate-700">Weigh-in</h3>
+        <h3 className="font-semibold text-sm text-slate-700 flex items-center gap-1.5">
+          <AppIcon name="weight-scale" size={16} />
+          Weight
+        </h3>
         {!editing && (
           <button
             type="button"
@@ -114,6 +119,8 @@ export function WeighInCard({
         </p>
       )}
       {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
+
+      <ChallengeStatus done={!editing && savedWeight != null} />
 
       {celebration.length > 0 && (
         <div className="mt-3 rounded-xl bg-yellow-100 border border-yellow-300 p-3 text-center">
