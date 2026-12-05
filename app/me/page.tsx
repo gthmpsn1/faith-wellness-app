@@ -18,7 +18,7 @@ export default async function MePage() {
   return (
     <div className="flex-1 flex flex-col">
       <AppHeader />
-      <main className="flex-1 flex flex-col items-center px-4 pt-6 pb-28 bg-green-50 rounded-t-3xl -mt-px">
+      <main className="flex-1 flex flex-col items-center px-4 pt-6 pb-28">
         <div className="w-full max-w-sm space-y-4">
           <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-5 flex flex-col items-center text-center">
             <Avatar photoUrl={profile.photo_url} displayName={profile.display_name} size={88} />

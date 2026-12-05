@@ -108,7 +108,7 @@ export function WeighInCard({
       )}
 
       {!editing && (
-        <p className="text-2xl font-bold text-slate-800">{savedWeight} lbs</p>
+        <p className="text-5xl font-extrabold text-slate-900 tracking-tight">{savedWeight} lbs</p>
       )}
       {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
 

@@ -19,9 +19,9 @@ export function TrophyStatRow({ values = [0, 0, 0, 0, 0] }: { values?: [number, 
     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-3 grid grid-cols-5 gap-1 text-center">
       {STATS.map(({ label, icon }, i) => (
         <div key={label}>
-          <AppIcon name={icon} size={22} className="mx-auto" />
-          <p className="font-bold text-slate-800 text-sm mt-1">{values[i]}</p>
-          <p className="text-[10px] text-slate-500 leading-tight">{label}</p>
+          <p className="text-xs font-semibold text-slate-500 leading-tight">{label}</p>
+          <AppIcon name={icon} size={72} className="mx-auto" />
+          <p className="font-bold text-slate-900 text-xl leading-tight">{values[i]}</p>
         </div>
       ))}
     </div>

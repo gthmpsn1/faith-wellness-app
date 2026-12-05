@@ -35,11 +35,11 @@ function StatRow({
   value: string;
 }) {
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-slate-400">{icon}</span>
-      <div className="flex-1 flex items-center justify-between">
-        <span className="text-slate-500">{label}</span>
-        <span className="font-semibold text-slate-800">{value}</span>
+    <div className="flex items-center gap-3">
+      {icon}
+      <div className="flex-1">
+        <p className="text-xs text-slate-500 leading-tight">{label}</p>
+        <p className="font-bold text-lg text-slate-900 leading-tight">{value}</p>
       </div>
     </div>
   );
@@ -71,8 +71,8 @@ export default async function HomePage() {
   return (
     <div className="flex-1 flex flex-col">
       <AppHeader />
-      <main className="flex-1 flex flex-col items-center px-4 pt-5 pb-28 bg-green-50 rounded-t-3xl -mt-px">
-        <div className="w-full max-w-sm space-y-4">
+      <main className="flex-1 flex flex-col items-center px-4 pt-5 pb-28">
+        <div className="w-full max-w-sm space-y-2.5">
           {/* Greeting row */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -87,7 +87,7 @@ export default async function HomePage() {
                 )}
               </div>
             </div>
-            <AppIcon name="notifications" size={24} className="shrink-0" />
+            <AppIcon name="notifications" size={48} className="shrink-0" />
           </div>
 
           {/* Daily verse */}
@@ -102,17 +102,17 @@ export default async function HomePage() {
               <ProgressRing percent={progressPct ?? 0} label="to goal" />
               <div className="flex-1 space-y-2.5 text-sm">
                 <StatRow
-                  icon={<AppIcon name="weight-scale" size={16} />}
+                  icon={<AppIcon name="weight-scale" size={56} />}
                   label="Current Weight"
                   value={`${lastWeightLb} lb`}
                 />
                 <StatRow
-                  icon={<AppIcon name="percent-to-goal" size={16} />}
+                  icon={<AppIcon name="percent-to-goal" size={56} />}
                   label="Goal Weight"
                   value={history.goalWeightLb ? `${history.goalWeightLb} lb` : "Not set"}
                 />
                 <StatRow
-                  icon={<AppIcon name="calendar-date" size={16} />}
+                  icon={<AppIcon name="calendar-date" size={56} />}
                   label="Weekly Goal"
                   value={history.weeklyPaceLb ? `Lose ${history.weeklyPaceLb} lb` : "Not set"}
                 />
