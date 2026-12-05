@@ -4,7 +4,7 @@ import Link from "next/link";
 import { getCurrentProfile } from "@/lib/profiles";
 import { getTodayHabits, getCurrentStreak } from "@/app/actions/habits";
 import { getWeightHistory, getFamilyRank } from "@/app/actions/weighin";
-import { getTrophyCounts } from "@/app/actions/trophies";
+import { getTrophyCounts, getWeeklyProgress } from "@/app/actions/trophies";
 import { calcProgressToGoalPct } from "@/lib/weight-math";
 import { timeOfDayGreeting } from "@/lib/dates";
 import { ordinal, formatWeight } from "@/lib/format";
@@ -18,6 +18,7 @@ import { ProgressRing } from "@/components/ProgressRing";
 import { MotivationalBanner } from "@/components/MotivationalBanner";
 import { StreakBanner } from "@/components/StreakBanner";
 import { DailyChallenges } from "@/components/DailyChallenges";
+import { WeeklyChallenges } from "@/components/WeeklyChallenges";
 import { WeightChart } from "@/components/WeightChart";
 import { AppIcon } from "@/components/AppIcon";
 
@@ -47,12 +48,13 @@ export default async function HomePage() {
   const profile = await getCurrentProfile();
   if (!profile) redirect("/");
 
-  const [habits, history, streak, familyRank, trophies] = await Promise.all([
+  const [habits, history, streak, familyRank, trophies, weeklyProgress] = await Promise.all([
     getTodayHabits(),
     getWeightHistory(),
     getCurrentStreak(),
     getFamilyRank(),
     getTrophyCounts(),
+    getWeeklyProgress(),
   ]);
 
   const lastPoint = history.points[history.points.length - 1];
@@ -134,7 +136,12 @@ export default async function HomePage() {
             weighedInToday={habits.weighedInToday}
             lastWeightLb={lastWeightLb}
             devotionDone={habits.devotionDone}
-            workoutTaps={habits.workoutTaps}
+          />
+
+          <WeeklyChallenges
+            dailyCompleteDays={weeklyProgress.dailyCompleteDays}
+            dailyTarget={weeklyProgress.dailyTarget}
+            workoutTaps={weeklyProgress.workoutTaps}
           />
 
           {lbsLost > 0 && <MotivationalBanner lbsLost={lbsLost} />}

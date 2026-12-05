@@ -2,12 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { setWorkoutTaps } from "@/app/actions/habits";
-import { ChallengeRow } from "./ChallengeRow";
+import { WeeklyProgressRow } from "./WeeklyProgressRow";
 
 /**
- * Tapping the row adds one workout, per WEEK (not daily) — honor system,
- * no minutes or workout type recorded (0→1→2→3→0…). All 3 earns the
- * weekly workout trophy.
+ * Exercise, per WEEK (not daily) — honor system, no minutes or workout
+ * type recorded. Tapping the row adds one workout (0→1→2→3→0…); all 3
+ * contributes toward the weekly trophy.
  */
 export function WorkoutTracker({ initialTaps }: { initialTaps: number }) {
   const [taps, setTaps] = useState(initialTaps);
@@ -21,19 +21,13 @@ export function WorkoutTracker({ initialTaps }: { initialTaps: number }) {
     });
   }
 
-  const subtitle =
-    taps === 0
-      ? "3 workouts this week."
-      : taps >= 3
-        ? "All 3 workouts logged!"
-        : `${taps} of 3 this week — tap for another.`;
-
   return (
-    <ChallengeRow
+    <WeeklyProgressRow
       icon="exercise"
       title="Exercise"
-      subtitle={subtitle}
-      done={taps >= 3}
+      subtitle="Tap to log a workout."
+      total={3}
+      filled={taps}
       onTap={isPending ? undefined : tap}
     />
   );
