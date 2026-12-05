@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { getCurrentProfile } from "@/lib/profiles";
 import { listPendingPinResets } from "@/app/actions/pin-reset";
 import { Avatar } from "@/components/Avatar";
@@ -16,6 +17,12 @@ export default async function AdminPage() {
   return (
     <main className="flex-1 flex flex-col items-center px-6 py-12">
       <div className="w-full max-w-md">
+        <Link
+          href="/home"
+          className="inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-slate-900 mb-4"
+        >
+          ← Home
+        </Link>
         <h1 className="text-xl font-bold mb-6">Admin</h1>
 
         <section>
