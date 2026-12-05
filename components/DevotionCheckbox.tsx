@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { setDevotionDone } from "@/app/actions/habits";
 import { ChallengeRow } from "./ChallengeRow";
@@ -14,6 +14,13 @@ export function DevotionCheckbox({ initialDone }: { initialDone: boolean }) {
   const router = useRouter();
   const [done, setDone] = useState(initialDone);
   const [isPending, startTransition] = useTransition();
+
+  // Re-sync if this component stays mounted across a day rollover (tab
+  // left open overnight) — otherwise yesterday's "done" would never
+  // clear on its own even though the server computes it fresh daily.
+  useEffect(() => {
+    setDone(initialDone);
+  }, [initialDone]);
 
   function toggle() {
     const next = !done;

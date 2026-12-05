@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { logWeighIn } from "@/app/actions/weighin";
 import { ChallengeRow } from "./ChallengeRow";
@@ -26,6 +26,19 @@ export function WeighInRow({
   const [waist, setWaist] = useState("");
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+
+  // useState's initial value is only read on mount — if this component
+  // stays mounted across a day rollover (e.g. the tab is left open
+  // overnight) a stale "done" would never clear on its own even though
+  // the server is correctly computing a fresh `weighedInToday` for the
+  // new day. Re-sync whenever the server sends an updated value.
+  useEffect(() => {
+    setDone(weighedInToday);
+  }, [weighedInToday]);
+
+  useEffect(() => {
+    setWeight(lastWeightLb != null ? String(lastWeightLb) : "");
+  }, [lastWeightLb]);
 
   function save() {
     const weightLb = parseFloat(weight);

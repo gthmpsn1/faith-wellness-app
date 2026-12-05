@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { setWaterCount } from "@/app/actions/habits";
 import { ChallengeRow } from "./ChallengeRow";
@@ -15,6 +15,13 @@ export function WaterTracker({ initialCount }: { initialCount: number }) {
   const router = useRouter();
   const [count, setCount] = useState(initialCount);
   const [isPending, startTransition] = useTransition();
+
+  // Re-sync if this component stays mounted across a day rollover (tab
+  // left open overnight) — otherwise yesterday's count would never clear
+  // on its own even though the server computes a fresh count for today.
+  useEffect(() => {
+    setCount(initialCount);
+  }, [initialCount]);
 
   function tap() {
     const next = count >= 4 ? 0 : count + 1;
