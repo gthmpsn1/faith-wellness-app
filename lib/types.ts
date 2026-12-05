@@ -7,6 +7,7 @@ export type Profile = {
   goal_weight_lb: number | null;
   weekly_pace_lb: number | null;
   starting_weight_lb: number | null;
+  height_in: number | null;
   created_at: string;
   updated_at: string;
 };
