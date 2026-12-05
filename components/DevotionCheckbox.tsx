@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { setDevotionDone } from "@/app/actions/habits";
+import { AppIcon } from "./AppIcon";
 
 /** Single daily check-off: "I did my devotion today." Resets daily. */
 export function DevotionCheckbox({ initialDone }: { initialDone: boolean }) {
@@ -25,7 +26,7 @@ export function DevotionCheckbox({ initialDone }: { initialDone: boolean }) {
         done ? "bg-green-100 border-green-400" : "bg-white border-slate-200"
       }`}
     >
-      <span className="text-2xl">{done ? "✅" : "🙏"}</span>
+      <AppIcon name={done ? "completed" : "devotion-bible"} size={28} />
       <span className="font-semibold text-slate-700">
         {done ? "Devotion done today" : "I did my devotion today"}
       </span>

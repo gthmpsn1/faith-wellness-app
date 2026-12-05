@@ -3,9 +3,10 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentProfile } from "@/lib/profiles";
 import { getTodayHabits, getCurrentStreak } from "@/app/actions/habits";
-import { getWeightHistory } from "@/app/actions/weighin";
+import { getWeightHistory, getFamilyRank } from "@/app/actions/weighin";
 import { calcProgressToGoalPct } from "@/lib/weight-math";
 import { timeOfDayGreeting } from "@/lib/dates";
+import { ordinal } from "@/lib/format";
 import { pickDailyVerse, bibleGatewayUrl } from "@/lib/verses";
 import { Avatar } from "@/components/Avatar";
 import { AppHeader } from "@/components/AppHeader";
@@ -20,7 +21,7 @@ import { WaterTracker } from "@/components/WaterTracker";
 import { WorkoutTracker } from "@/components/WorkoutTracker";
 import { DevotionCheckbox } from "@/components/DevotionCheckbox";
 import { WeightChart } from "@/components/WeightChart";
-import { BellIcon, ClipboardIcon, FlagIcon, CalendarIcon } from "@/components/Icons";
+import { AppIcon } from "@/components/AppIcon";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ function StatRow({
   label,
   value,
 }: {
-  icon: React.ReactNode;
+  icon: ReactNode;
   label: string;
   value: string;
 }) {
@@ -48,10 +49,11 @@ export default async function HomePage() {
   const profile = await getCurrentProfile();
   if (!profile) redirect("/");
 
-  const [habits, history, streak] = await Promise.all([
+  const [habits, history, streak, familyRank] = await Promise.all([
     getTodayHabits(),
     getWeightHistory(),
     getCurrentStreak(),
+    getFamilyRank(),
   ]);
 
   const lastPoint = history.points[history.points.length - 1];
@@ -69,17 +71,23 @@ export default async function HomePage() {
   return (
     <div className="flex-1 flex flex-col">
       <AppHeader />
-      <main className="flex-1 flex flex-col items-center px-4 pt-4 pb-28">
+      <main className="flex-1 flex flex-col items-center px-4 pt-5 pb-28 bg-green-50 rounded-t-3xl -mt-px">
         <div className="w-full max-w-sm space-y-4">
           {/* Greeting row */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Avatar photoUrl={profile.photo_url} displayName={profile.display_name} size={56} />
-              <p className="font-bold text-lg text-slate-800">
-                {greeting}, {profile.display_name}! 👋
-              </p>
+              <div>
+                <p className="text-xs text-slate-500 leading-tight">{greeting},</p>
+                <p className="font-bold text-xl text-slate-800 leading-tight">{profile.display_name}</p>
+                {familyRank && (
+                  <p className="text-xs font-semibold text-green-700 leading-tight mt-0.5">
+                    {ordinal(familyRank.place)} Place
+                  </p>
+                )}
+              </div>
             </div>
-            <BellIcon className="w-6 h-6 text-slate-400 shrink-0" />
+            <AppIcon name="notifications" size={24} className="shrink-0" />
           </div>
 
           {/* Daily verse */}
@@ -94,17 +102,17 @@ export default async function HomePage() {
               <ProgressRing percent={progressPct ?? 0} label="to goal" />
               <div className="flex-1 space-y-2.5 text-sm">
                 <StatRow
-                  icon={<ClipboardIcon className="w-4 h-4" />}
+                  icon={<AppIcon name="weight-scale" size={16} />}
                   label="Current Weight"
                   value={`${lastWeightLb} lb`}
                 />
                 <StatRow
-                  icon={<FlagIcon className="w-4 h-4" />}
+                  icon={<AppIcon name="percent-to-goal" size={16} />}
                   label="Goal Weight"
                   value={history.goalWeightLb ? `${history.goalWeightLb} lb` : "Not set"}
                 />
                 <StatRow
-                  icon={<CalendarIcon className="w-4 h-4" />}
+                  icon={<AppIcon name="calendar-date" size={16} />}
                   label="Weekly Goal"
                   value={history.weeklyPaceLb ? `Lose ${history.weeklyPaceLb} lb` : "Not set"}
                 />
@@ -126,7 +134,10 @@ export default async function HomePage() {
           {history.points.length > 0 && (
             <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="font-semibold text-sm text-slate-700">Weight History</h3>
+                <h3 className="font-semibold text-sm text-slate-700 flex items-center gap-1.5">
+                  <AppIcon name="weight-history" size={16} />
+                  Weight History
+                </h3>
                 <Link href="/weight" className="text-xs font-medium text-green-700 hover:text-green-800">
                   See all →
                 </Link>

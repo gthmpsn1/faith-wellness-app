@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { setWorkoutTaps } from "@/app/actions/habits";
-import { FlameIcon } from "./Icons";
+import { AppIcon } from "./AppIcon";
 
 /**
  * 3 dumbbell icons, per WEEK (not daily) — honor system, no minutes or
@@ -26,7 +26,7 @@ export function WorkoutTracker({ initialTaps }: { initialTaps: number }) {
     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4">
       <div className="flex items-center justify-between mb-3">
         <h3 className="font-semibold text-sm text-slate-700 flex items-center gap-1.5">
-          <FlameIcon className="w-4 h-4 text-orange-500" />
+          <AppIcon name="exercise" size={16} />
           Workouts this week
         </h3>
         <span className="text-xs text-slate-500">
@@ -41,13 +41,11 @@ export function WorkoutTracker({ initialTaps }: { initialTaps: number }) {
             onClick={() => tap(i)}
             disabled={isPending}
             aria-label={`${i < taps ? "Undo" : "Log"} workout ${i + 1}`}
-            className={`flex-1 aspect-square rounded-2xl text-2xl flex items-center justify-center border-2 transition ${
-              i < taps
-                ? "bg-orange-100 border-orange-400"
-                : "bg-white border-slate-200"
+            className={`flex-1 aspect-square rounded-2xl flex items-center justify-center border-2 transition ${
+              i < taps ? "bg-orange-100 border-orange-400" : "bg-white border-slate-200"
             }`}
           >
-            🏋️
+            <AppIcon name="exercise" size={28} className={i < taps ? "" : "opacity-25 grayscale"} />
           </button>
         ))}
       </div>

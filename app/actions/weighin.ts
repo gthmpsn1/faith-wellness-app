@@ -160,6 +160,49 @@ export async function getWeightHistory(): Promise<WeightHistory> {
   };
 }
 
+export type FamilyRank = { place: number; totalRanked: number } | null;
+
+/**
+ * Ranks the current profile against the rest of the household by percent
+ * of body weight lost so far (starting_weight_lb vs. most recent weigh-in)
+ * — the same metric the milestone system uses. Returns null for a profile
+ * that isn't ranked yet (no starting weight / no weigh-in logged).
+ */
+export async function getFamilyRank(): Promise<FamilyRank> {
+  const profileId = await requireProfileId();
+
+  const rows = await sql`
+    select p.id,
+           p.starting_weight_lb,
+           latest.weight_lb as current_weight_lb
+    from profiles p
+    join profiles me on me.id = ${profileId}
+    left join lateral (
+      select weight_lb from weigh_ins
+      where profile_id = p.id
+      order by logged_date desc
+      limit 1
+    ) latest on true
+    where p.household_id = me.household_id
+  `;
+
+  const ranked = rows
+    .map((r) => {
+      const starting = r.starting_weight_lb as number | null;
+      const current = r.current_weight_lb as number | null;
+      if (starting == null || current == null || starting <= 0) return null;
+      const pct = Math.max(0, ((starting - current) / starting) * 100);
+      return { id: r.id as string, pct };
+    })
+    .filter((r): r is { id: string; pct: number } => r !== null)
+    .sort((a, b) => b.pct - a.pct);
+
+  const index = ranked.findIndex((r) => r.id === profileId);
+  if (index === -1) return null;
+
+  return { place: index + 1, totalRanked: ranked.length };
+}
+
 const goalsSchema = z.object({
   goalWeightLb: z.number().min(50).max(600).nullable(),
   weeklyPaceLb: z.number().min(0.25).max(5).nullable(),

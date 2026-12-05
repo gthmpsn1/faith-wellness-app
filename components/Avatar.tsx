@@ -6,13 +6,13 @@ const RANK_STYLES: Record<"1" | "2" | "3" | "other", { ring: string; label: stri
   "1": { ring: "ring-yellow-400", label: "🥇" },
   "2": { ring: "ring-slate-300", label: "🥈" },
   "3": { ring: "ring-amber-600", label: "🥉" },
-  other: { ring: "ring-green-500", label: "" },
+  other: { ring: "", label: "" },
 };
 
 /**
  * Family avatar with a trophy-rank badge: gold for 1st, silver for 2nd,
- * bronze for 3rd, green for everyone else — computed from All-Time total
- * trophy count once the Leaderboards phase is built. Defaults to green
+ * bronze for 3rd, no ring for everyone else — computed from All-Time total
+ * trophy count once the Leaderboards phase is built. Defaults to no ring
  * (rank=null) until that data exists.
  */
 export function Avatar({
@@ -31,7 +31,7 @@ export function Avatar({
   return (
     <div className="relative inline-block" style={{ width: size, height: size }}>
       <div
-        className={`relative rounded-full overflow-hidden ring-4 ${style.ring}`}
+        className={`relative rounded-full overflow-hidden ${style.ring ? `ring-4 ${style.ring}` : ""}`}
         style={{ width: size, height: size }}
       >
         <Image
