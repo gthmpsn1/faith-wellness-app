@@ -14,7 +14,6 @@ export type WeighInSummary = {
   weeklyPaceLb: number | null;
   heightIn: number | null;
   percentLost: number; // 0 if at/above starting weight
-  newMilestones: number[]; // 1%-increment milestones newly earned by this log, if any
 };
 
 async function requireProfileId(): Promise<string> {
@@ -29,11 +28,11 @@ const weighInSchema = z.object({
 });
 
 /**
- * Logs (or overwrites) today's weigh-in, captures the profile's starting
- * weight the first time anyone logs one, and awards any 1%-body-weight-lost
- * milestones newly crossed. Milestones are never revoked once earned, and
- * a big single-day drop awards every intermediate 1% step, not just the
- * top one.
+ * Logs (or overwrites) today's weigh-in and captures the profile's starting
+ * weight the first time anyone logs one. Milestones are NOT awarded here —
+ * they're only locked in end-of-day (Pacific midnight) by the
+ * lock-milestones cron, once a day's weigh-in is final, so an early save
+ * that later gets edited can't hand out a milestone it doesn't deserve.
  */
 export async function logWeighIn(input: unknown): Promise<ActionResult<WeighInSummary>> {
   const parsed = weighInSchema.safeParse(input);
@@ -68,25 +67,6 @@ export async function logWeighIn(input: unknown): Promise<ActionResult<WeighInSu
   `;
 
   const percentLost = Math.max(0, ((startingWeightLb - weightLb) / startingWeightLb) * 100);
-  const newPct = Math.floor(percentLost);
-
-  const newMilestones: number[] = [];
-  if (newPct >= 1) {
-    const maxRows = await sql`
-      select coalesce(max(milestone_pct), 0)::int as max_pct
-      from milestones_earned where profile_id = ${profileId}
-    `;
-    const maxEarned = maxRows[0].max_pct as number;
-
-    for (let pct = maxEarned + 1; pct <= newPct; pct++) {
-      await sql`
-        insert into milestones_earned (profile_id, milestone_pct, weight_lb_at_time)
-        values (${profileId}, ${pct}, ${weightLb})
-        on conflict (profile_id, milestone_pct) do nothing
-      `;
-      newMilestones.push(pct);
-    }
-  }
 
   return {
     ok: true,
@@ -98,7 +78,6 @@ export async function logWeighIn(input: unknown): Promise<ActionResult<WeighInSu
       weeklyPaceLb,
       heightIn,
       percentLost,
-      newMilestones,
     },
   };
 }

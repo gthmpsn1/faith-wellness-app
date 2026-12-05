@@ -9,8 +9,9 @@ import { ChallengeStatus } from "./ChallengeStatus";
 
 /**
  * Quick weigh-in entry. Collapses to a read-only display once logged for
- * the day (with an Edit link to correct it); shows an instant celebration
- * banner when the save crosses a new 1%-lost milestone.
+ * the day (with an Edit link to correct it). Milestone celebrations are
+ * NOT shown here — milestones only lock in end-of-day (see
+ * app/actions/milestones.ts), once a day's weigh-in is final.
  */
 export function WeighInCard({
   weighedInToday,
@@ -26,7 +27,6 @@ export function WeighInCard({
   const [showWaist, setShowWaist] = useState(false);
   const [waist, setWaist] = useState("");
   const [isPending, startTransition] = useTransition();
-  const [celebration, setCelebration] = useState<number[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   function save() {
@@ -45,9 +45,6 @@ export function WeighInCard({
       }
       setSavedWeight(result.data.weightLb);
       setEditing(false);
-      if (result.data.newMilestones.length > 0) {
-        setCelebration(result.data.newMilestones);
-      }
       router.refresh();
     });
   }
@@ -121,16 +118,6 @@ export function WeighInCard({
       {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
 
       <ChallengeStatus done={!editing && savedWeight != null} />
-
-      {celebration.length > 0 && (
-        <div className="mt-3 rounded-xl bg-yellow-100 border border-yellow-300 p-3 text-center">
-          <p className="font-bold text-yellow-800">
-            {celebration.length > 1
-              ? `🎉 You just hit ${celebration[0]}%–${celebration[celebration.length - 1]}% lost!`
-              : `🎉 You just hit ${celebration[0]}% lost!`}
-          </p>
-        </div>
-      )}
     </div>
   );
 }

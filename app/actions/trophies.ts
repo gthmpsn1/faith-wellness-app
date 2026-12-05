@@ -2,7 +2,7 @@
 
 import { sql } from "@/lib/db";
 import { getSessionProfileId } from "@/lib/session";
-import { todayDateString, weekStartDateString } from "@/lib/dates";
+import { todayDateString, weekStartDateString, addDaysToDateString } from "@/lib/dates";
 
 export type TrophyCounts = {
   daily: number;
@@ -14,12 +14,6 @@ async function requireProfileId(): Promise<string> {
   const profileId = await getSessionProfileId();
   if (!profileId) throw new Error("Not signed in.");
   return profileId;
-}
-
-function addDays(dateStr: string, days: number): string {
-  const d = new Date(`${dateStr}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
 }
 
 function monthKey(dateStr: string): string {
@@ -77,7 +71,7 @@ export async function getTrophyCounts(): Promise<TrophyCounts> {
     if (weekStart >= currentWeekStart) continue; // week still in progress
     let allDaysWin = true;
     for (let i = 0; i < 7; i++) {
-      if (!dailyWin.has(addDays(weekStart, i))) {
+      if (!dailyWin.has(addDaysToDateString(weekStart, i))) {
         allDaysWin = false;
         break;
       }

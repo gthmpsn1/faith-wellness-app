@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/lock-milestones",
+      "schedule": "10 8 * * *"
+    }
+  ]
+}
