@@ -69,26 +69,7 @@ export default async function WeightPage() {
                 weeklyPaceLb={history.weeklyPaceLb}
               />
 
-              {/* 2. Weight History — adjustable time frame */}
-              <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4">
-                <div className="flex items-baseline justify-between mb-1.5">
-                  <h3 className="font-bold text-base text-slate-800">Weight History</h3>
-                  {percentLost > 0 && (
-                    <span className="text-sm font-semibold text-green-700">
-                      {percentLost.toFixed(1)}% lost
-                    </span>
-                  )}
-                </div>
-                <WeightChart points={points} goalWeightLb={history.goalWeightLb} />
-              </div>
-
-              {/* 3. Milestones — 1% of starting weight per milestone */}
-              <MilestonesCard
-                startingWeightLb={history.startingWeightLb}
-                currentWeightLb={latest.weightLb}
-                milestones={history.milestones}
-              />
-
+              {/* 2. On pace to hit goal */}
               {targetDate && (
                 <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 text-center">
                   <p className="text-xs text-slate-500">On pace to hit your goal around</p>
@@ -101,6 +82,26 @@ export default async function WeightPage() {
                   </p>
                 </div>
               )}
+
+              {/* 3. Weight History — adjustable time frame */}
+              <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4">
+                <div className="flex items-baseline justify-between mb-1.5">
+                  <h3 className="font-bold text-base text-slate-800">Weight History</h3>
+                  {percentLost > 0 && (
+                    <span className="text-sm font-semibold text-green-700">
+                      {percentLost.toFixed(1)}% lost
+                    </span>
+                  )}
+                </div>
+                <WeightChart points={points} goalWeightLb={history.goalWeightLb} />
+              </div>
+
+              {/* 4. Milestones — 1% of starting weight per milestone */}
+              <MilestonesCard
+                startingWeightLb={history.startingWeightLb}
+                currentWeightLb={latest.weightLb}
+                milestones={history.milestones}
+              />
             </>
           )}
         </div>
