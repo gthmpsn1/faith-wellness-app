@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/profiles";
 import { getTodayHabits } from "@/app/actions/habits";
@@ -6,40 +5,20 @@ import { getWeightHistory, getFamilyRank } from "@/app/actions/weighin";
 import { getTrophyCounts, getWeeklyProgress, getMonthlyProgress } from "@/app/actions/trophies";
 import { calcProgressToGoalPct } from "@/lib/weight-math";
 import { timeOfDayGreeting } from "@/lib/dates";
-import { ordinal, formatWeight } from "@/lib/format";
+import { ordinal } from "@/lib/format";
 import { pickDailyVerse, bibleGatewayUrl } from "@/lib/verses";
 import { Avatar } from "@/components/Avatar";
 import { AppHeader } from "@/components/AppHeader";
 import { BottomNav } from "@/components/BottomNav";
 import { VerseCard } from "@/components/VerseCard";
 import { TrophyStatRow } from "@/components/TrophyStatRow";
-import { ProgressRing } from "@/components/ProgressRing";
+import { WeightGoalCard } from "@/components/WeightGoalCard";
 import { DailyChallenges } from "@/components/DailyChallenges";
 import { WeeklyChallenges } from "@/components/WeeklyChallenges";
 import { MonthlyChallenge } from "@/components/MonthlyChallenge";
 import { AppIcon } from "@/components/AppIcon";
 
 export const dynamic = "force-dynamic";
-
-function StatRow({
-  icon,
-  label,
-  value,
-}: {
-  icon: ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="flex items-center gap-3">
-      {icon}
-      <div className="flex-1">
-        <p className="text-xs text-slate-500 leading-tight">{label}</p>
-        <p className="font-bold text-lg text-slate-900 leading-tight">{value}</p>
-      </div>
-    </div>
-  );
-}
 
 export default async function HomePage() {
   const profile = await getCurrentProfile();
@@ -97,28 +76,13 @@ export default async function HomePage() {
 
           {/* Progress ring + quick stats, or a first-weigh-in prompt */}
           {lastPoint ? (
-            <div id="quick-log" className="rounded-2xl bg-white border border-slate-200 shadow-sm px-4 py-2.5">
-              <h3 className="font-bold text-base text-slate-800 mb-1.5">My Weight Loss Goal</h3>
-              <div className="flex items-center gap-4">
-                <ProgressRing percent={progressPct ?? 0} label="to goal" />
-                <div className="flex-1 space-y-2.5 text-sm">
-                  <StatRow
-                    icon={<AppIcon name="weight-scale" size={56} />}
-                    label="Current Weight"
-                    value={`${formatWeight(lastWeightLb!)} lb`}
-                  />
-                  <StatRow
-                    icon={<AppIcon name="percent-to-goal" size={56} />}
-                    label="Goal Weight"
-                    value={history.goalWeightLb ? `${formatWeight(history.goalWeightLb)} lb` : "Not set"}
-                  />
-                  <StatRow
-                    icon={<AppIcon name="calendar-date" size={56} />}
-                    label="Weekly Goal"
-                    value={history.weeklyPaceLb ? `Lose ${formatWeight(history.weeklyPaceLb)} lb` : "Not set"}
-                  />
-                </div>
-              </div>
+            <div id="quick-log">
+              <WeightGoalCard
+                progressPct={progressPct}
+                lastWeightLb={lastWeightLb!}
+                goalWeightLb={history.goalWeightLb}
+                weeklyPaceLb={history.weeklyPaceLb}
+              />
             </div>
           ) : (
             <div id="quick-log" className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 text-center">
