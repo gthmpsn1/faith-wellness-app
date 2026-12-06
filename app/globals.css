@@ -10,11 +10,11 @@
 html {
   color-scheme: light;
   /*
-   * +20% text size app-wide for easier reading (this app is used by family
+   * Bigger text app-wide for easier reading (this app is used by family
    * members of all ages). Tailwind's text-*, spacing, and rounding
    * utilities are all rem-based, so bumping the root font-size scales
    * every one of them together in this single place, instead of touching
    * every component's className by hand.
    */
-  font-size: 120%;
+  font-size: 18px;
 }
