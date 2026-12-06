@@ -5,10 +5,11 @@ import { usePathname } from "next/navigation";
 import { AppIcon } from "./AppIcon";
 
 /**
- * 5-tab bottom nav: Home, Progress, a raised glowing "Versus" center
- * button (head-to-head match-up — not built yet, links to a coming-soon
- * placeholder), Plan, and Me. Plan has no screen yet (Libraries/Today's
- * Wellness Plan is a later build phase) so it's shown disabled.
+ * 5-tab bottom nav: Home, Progress, Versus (head-to-head match-up — not
+ * built yet, links to a coming-soon placeholder), Plan, and Me. Versus
+ * sits in line with the other tabs like any other, greyed out unless it's
+ * the active screen. Plan has no screen yet (Libraries/Today's Wellness
+ * Plan is a later build phase) so it's shown disabled.
  */
 export function BottomNav() {
   const pathname = usePathname();
@@ -32,12 +33,9 @@ export function BottomNav() {
           Progress
         </Link>
 
-        <Link
-          href="/versus"
-          aria-label="Versus"
-          className="relative -mt-11 flex items-center justify-center w-28 h-28 rounded-full bg-gradient-to-b from-white to-green-200 shadow-[0_0_0_6px_rgba(22,163,74,0.15),0_6px_16px_rgba(22,163,74,0.35)]"
-        >
-          <AppIcon name="versus" size={96} />
+        <Link href="/versus" className={tabClass(pathname === "/versus")}>
+          <AppIcon name="versus" size={32} className={iconClass(pathname === "/versus")} />
+          Versus
         </Link>
 
         <span
