@@ -2,10 +2,12 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentProfile } from "@/lib/profiles";
 import { getPendingPinResetCount } from "@/app/actions/pin-reset";
+import { getWeightHistory } from "@/app/actions/weighin";
 import { Avatar } from "@/components/Avatar";
 import { LockButton } from "@/components/LockButton";
 import { AppHeader } from "@/components/AppHeader";
 import { BottomNav } from "@/components/BottomNav";
+import { GoalsForm } from "@/components/GoalsForm";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +15,12 @@ export default async function MePage() {
   const profile = await getCurrentProfile();
   if (!profile) redirect("/");
 
-  const pendingCount = profile.is_admin ? await getPendingPinResetCount() : 0;
+  const [pendingCount, history] = await Promise.all([
+    profile.is_admin ? getPendingPinResetCount() : Promise.resolve(0),
+    getWeightHistory(),
+  ]);
+
+  const latest = history.points[history.points.length - 1];
 
   return (
     <div className="flex-1 flex flex-col">
@@ -42,6 +49,21 @@ export default async function MePage() {
                 </span>
               )}
             </Link>
+          )}
+
+          <GoalsForm
+            initialGoalWeightLb={history.goalWeightLb}
+            initialWeeklyPaceLb={history.weeklyPaceLb}
+          />
+
+          {latest?.waistIn != null && (
+            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4">
+              <h3 className="font-bold text-base text-slate-800 mb-1.5">Body Stats</h3>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-slate-500">Waist</span>
+                <span className="font-bold text-slate-800">{latest.waistIn}&quot;</span>
+              </div>
+            </div>
           )}
 
           <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 flex items-center justify-between">

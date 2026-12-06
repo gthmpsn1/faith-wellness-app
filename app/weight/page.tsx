@@ -2,14 +2,12 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentProfile } from "@/lib/profiles";
 import { getWeightHistory } from "@/app/actions/weighin";
-import { calcBmi, calcTargetDate, calcProgressToGoalPct } from "@/lib/weight-math";
+import { calcTargetDate, calcProgressToGoalPct } from "@/lib/weight-math";
 import { AppHeader } from "@/components/AppHeader";
 import { BottomNav } from "@/components/BottomNav";
 import { WeightChart } from "@/components/WeightChart";
 import { WeightGoalCard } from "@/components/WeightGoalCard";
 import { MilestonesCard } from "@/components/MilestonesCard";
-import { GoalsForm } from "@/components/GoalsForm";
-import { AppIcon } from "@/components/AppIcon";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +26,6 @@ export default async function WeightPage() {
   const history = await getWeightHistory();
   const points = history.points;
   const latest = points[points.length - 1];
-  const previous = points[points.length - 2];
 
   const percentLost =
     history.startingWeightLb && latest
@@ -43,13 +40,6 @@ export default async function WeightPage() {
     latest && history.goalWeightLb && history.weeklyPaceLb
       ? calcTargetDate(latest.weightLb, history.goalWeightLb, history.weeklyPaceLb)
       : null;
-
-  const latestBmi = latest && history.heightIn ? calcBmi(latest.weightLb, history.heightIn) : null;
-  const previousBmi = previous && history.heightIn ? calcBmi(previous.weightLb, history.heightIn) : null;
-  const bmiDelta = latestBmi != null && previousBmi != null ? latestBmi - previousBmi : null;
-
-  const waistDelta =
-    latest?.waistIn != null && previous?.waistIn != null ? latest.waistIn - previous.waistIn : null;
 
   return (
     <div className="flex-1 flex flex-col">
@@ -71,13 +61,18 @@ export default async function WeightPage() {
             </div>
           ) : (
             <>
-              {/* 1. Weight History — adjustable time frame */}
+              {/* 1. My Weight Loss Goal (current weight, goal weight, pace) */}
+              <WeightGoalCard
+                progressPct={progressPct}
+                lastWeightLb={latest.weightLb}
+                goalWeightLb={history.goalWeightLb}
+                weeklyPaceLb={history.weeklyPaceLb}
+              />
+
+              {/* 2. Weight History — adjustable time frame */}
               <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4">
-                <div className="flex items-baseline justify-between mb-3">
-                  <h3 className="font-semibold text-sm text-slate-700 flex items-center gap-1.5">
-                    <AppIcon name="weight-history" size={16} />
-                    Weight History
-                  </h3>
+                <div className="flex items-baseline justify-between mb-1.5">
+                  <h3 className="font-bold text-base text-slate-800">Weight History</h3>
                   {percentLost > 0 && (
                     <span className="text-sm font-semibold text-green-700">
                       {percentLost.toFixed(1)}% lost
@@ -86,14 +81,6 @@ export default async function WeightPage() {
                 </div>
                 <WeightChart points={points} goalWeightLb={history.goalWeightLb} />
               </div>
-
-              {/* 2. My Weight Loss Goal */}
-              <WeightGoalCard
-                progressPct={progressPct}
-                lastWeightLb={latest.weightLb}
-                goalWeightLb={history.goalWeightLb}
-                weeklyPaceLb={history.weeklyPaceLb}
-              />
 
               {/* 3. Milestones — 1% of starting weight per milestone */}
               <MilestonesCard
@@ -114,51 +101,8 @@ export default async function WeightPage() {
                   </p>
                 </div>
               )}
-
-              {(latestBmi != null || latest.waistIn != null) && (
-                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 grid grid-cols-2 gap-4 text-center">
-                  {latestBmi != null && (
-                    <div>
-                      <p className="text-xs text-slate-500">BMI</p>
-                      <p className="font-bold text-slate-800">
-                        {latestBmi.toFixed(1)}
-                        {bmiDelta != null && (
-                          <span
-                            className={`text-xs ml-1 ${bmiDelta <= 0 ? "text-green-700" : "text-slate-500"}`}
-                          >
-                            ({bmiDelta > 0 ? "+" : ""}
-                            {bmiDelta.toFixed(1)})
-                          </span>
-                        )}
-                      </p>
-                    </div>
-                  )}
-                  {latest.waistIn != null && (
-                    <div>
-                      <p className="text-xs text-slate-500">Waist</p>
-                      <p className="font-bold text-slate-800">
-                        {latest.waistIn}&quot;
-                        {waistDelta != null && (
-                          <span
-                            className={`text-xs ml-1 ${waistDelta <= 0 ? "text-green-700" : "text-slate-500"}`}
-                          >
-                            ({waistDelta > 0 ? "+" : ""}
-                            {waistDelta.toFixed(1)})
-                          </span>
-                        )}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
             </>
           )}
-
-          <GoalsForm
-            initialGoalWeightLb={history.goalWeightLb}
-            initialWeeklyPaceLb={history.weeklyPaceLb}
-            initialHeightIn={history.heightIn}
-          />
         </div>
       </main>
       <BottomNav />
