@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { resetMyData, deleteMyAccount } from "@/app/actions/account";
+import { resetMyData, deleteMyAccount, changeMyPin } from "@/app/actions/account";
 
 function ConfirmBox({
   word,
@@ -122,6 +122,69 @@ export function DeleteAccountButton() {
             return null;
           }}
         />
+      )}
+    </div>
+  );
+}
+
+/** "Change PIN" — opens inline: new PIN, confirm it, save. */
+export function ChangePinCard() {
+  const [open, setOpen] = useState(false);
+  const [pin, setPin] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [isPending, startTransition] = useTransition();
+  const pinInput = "mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-base tracking-[0.4em] text-center";
+  const digits = (v: string) => v.replace(/\D/g, "").slice(0, 4);
+
+  return (
+    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 space-y-3">
+      <button
+        type="button"
+        onClick={() => {
+          setOpen(!open);
+          setSaved(false);
+          setError(null);
+        }}
+        className="w-full flex items-center justify-between font-semibold text-slate-700"
+      >
+        <span>{saved ? "PIN changed ✓" : "Change PIN"}</span>
+        <span className="text-slate-400">{open ? "▲" : "▼"}</span>
+      </button>
+      {open && (
+        <div className="space-y-3">
+          <label className="block text-xs text-slate-500">
+            New PIN
+            <input type="password" inputMode="numeric" autoComplete="new-password" value={pin} onChange={(e) => setPin(digits(e.target.value))} className={pinInput} />
+          </label>
+          <label className="block text-xs text-slate-500">
+            Confirm new PIN
+            <input type="password" inputMode="numeric" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(digits(e.target.value))} className={pinInput} />
+          </label>
+          {error && <p className="text-xs text-red-600">{error}</p>}
+          <button
+            type="button"
+            disabled={isPending || pin.length !== 4 || confirm.length !== 4}
+            onClick={() =>
+              startTransition(async () => {
+                setError(null);
+                const result = await changeMyPin(pin, confirm);
+                if (!result.ok) {
+                  setError(result.error);
+                  return;
+                }
+                setPin("");
+                setConfirm("");
+                setOpen(false);
+                setSaved(true);
+              })
+            }
+            className="w-full rounded-full bg-green-600 text-white font-semibold py-2 text-sm disabled:opacity-50"
+          >
+            {isPending ? "Saving…" : "Save new PIN"}
+          </button>
+        </div>
       )}
     </div>
   );

@@ -8,7 +8,7 @@ import { LockButton } from "@/components/LockButton";
 import { AppHeader } from "@/components/AppHeader";
 import { BottomNav } from "@/components/BottomNav";
 import { AboutMeForm } from "@/components/AboutMeForm";
-import { ResetDataButton, DeleteAccountButton } from "@/components/DangerZone";
+import { ResetDataButton, DeleteAccountButton, ChangePinCard } from "@/components/DangerZone";
 
 export const dynamic = "force-dynamic";
 
@@ -70,6 +70,7 @@ export default async function MePage() {
             <LockButton />
           </div>
 
+          <ChangePinCard />
           <ResetDataButton />
           <DeleteAccountButton />
         </div>

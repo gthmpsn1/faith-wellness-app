@@ -1,6 +1,7 @@
 "use server";
 
 import { del } from "@vercel/blob";
+import bcrypt from "bcryptjs";
 import { sql } from "@/lib/db";
 import { getSessionProfileId, clearSession } from "@/lib/session";
 import type { ActionResult } from "./profile";
@@ -71,5 +72,16 @@ export async function deleteMyAccount(confirmText: string): Promise<ActionResult
   }
   await clearSession();
 
+  return { ok: true, data: undefined };
+}
+
+/** Sets a new 4-digit PIN for the signed-in person (they're already unlocked, so no old PIN needed). */
+export async function changeMyPin(newPin: string, confirmPin: string): Promise<ActionResult> {
+  if (!/^\d{4}$/.test(newPin)) return { ok: false, error: "PIN must be exactly 4 digits." };
+  if (newPin !== confirmPin) return { ok: false, error: "The two PINs don't match." };
+  const profileId = await requireProfileId();
+
+  const pinHash = await bcrypt.hash(newPin, 10);
+  await sql`update profiles set pin_hash = ${pinHash}, needs_pin_reset = false where id = ${profileId}`;
   return { ok: true, data: undefined };
 }
