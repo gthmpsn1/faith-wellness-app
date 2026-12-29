@@ -4,11 +4,11 @@ import { z } from "zod";
 import { sql } from "@/lib/db";
 import { getSessionProfileId } from "@/lib/session";
 import { todayDateString, toDateString } from "@/lib/dates";
+import { ensureSchema } from "@/lib/ensure-schema";
 import type { ActionResult } from "./profile";
 
 export type WeighInSummary = {
   weightLb: number;
-  waistIn: number | null;
   startingWeightLb: number;
   goalWeightLb: number | null;
   weeklyPaceLb: number | null;
@@ -24,7 +24,6 @@ async function requireProfileId(): Promise<string> {
 
 const weighInSchema = z.object({
   weightLb: z.number().min(50).max(600),
-  waistIn: z.number().min(10).max(100).nullable().optional(),
 });
 
 /**
@@ -39,7 +38,7 @@ export async function logWeighIn(input: unknown): Promise<ActionResult<WeighInSu
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid weigh-in." };
   }
-  const { weightLb, waistIn } = parsed.data;
+  const { weightLb } = parsed.data;
   const profileId = await requireProfileId();
   const today = todayDateString();
 
@@ -50,7 +49,8 @@ export async function logWeighIn(input: unknown): Promise<ActionResult<WeighInSu
   if (profileRows.length === 0) {
     return { ok: false, error: "Profile not found." };
   }
-  let { starting_weight_lb: startingWeightLb } = profileRows[0] as { starting_weight_lb: number | null };
+  let startingWeightLb =
+    profileRows[0].starting_weight_lb == null ? null : Number(profileRows[0].starting_weight_lb);
   const { goal_weight_lb: goalWeightLb, weekly_pace_lb: weeklyPaceLb, height_in: heightIn } =
     profileRows[0] as { goal_weight_lb: number | null; weekly_pace_lb: number | null; height_in: number | null };
 
@@ -60,10 +60,10 @@ export async function logWeighIn(input: unknown): Promise<ActionResult<WeighInSu
   }
 
   await sql`
-    insert into weigh_ins (profile_id, weight_lb, waist_in, logged_date)
-    values (${profileId}, ${weightLb}, ${waistIn ?? null}, ${today})
+    insert into weigh_ins (profile_id, weight_lb, logged_date)
+    values (${profileId}, ${weightLb}, ${today})
     on conflict (profile_id, logged_date)
-    do update set weight_lb = excluded.weight_lb, waist_in = excluded.waist_in
+    do update set weight_lb = excluded.weight_lb
   `;
 
   const percentLost = Math.max(0, ((startingWeightLb - weightLb) / startingWeightLb) * 100);
@@ -72,7 +72,6 @@ export async function logWeighIn(input: unknown): Promise<ActionResult<WeighInSu
     ok: true,
     data: {
       weightLb,
-      waistIn: waistIn ?? null,
       startingWeightLb,
       goalWeightLb,
       weeklyPaceLb,
@@ -84,7 +83,6 @@ export async function logWeighIn(input: unknown): Promise<ActionResult<WeighInSu
 
 export type WeightHistoryPoint = {
   weightLb: number;
-  waistIn: number | null;
   loggedDate: string;
 };
 
@@ -103,7 +101,7 @@ export async function getWeightHistory(): Promise<WeightHistory> {
 
   const [pointRows, profileRows, milestoneRows] = await Promise.all([
     sql`
-      select weight_lb, waist_in, logged_date from weigh_ins
+      select weight_lb, logged_date from weigh_ins
       where profile_id = ${profileId}
       order by logged_date asc
     `,
@@ -124,14 +122,13 @@ export async function getWeightHistory(): Promise<WeightHistory> {
 
   return {
     points: pointRows.map((r) => ({
-      weightLb: r.weight_lb as number,
-      waistIn: r.waist_in as number | null,
+      weightLb: Number(r.weight_lb),
       loggedDate: toDateString(r.logged_date),
     })),
-    startingWeightLb: profile?.starting_weight_lb ?? null,
-    goalWeightLb: profile?.goal_weight_lb ?? null,
-    weeklyPaceLb: profile?.weekly_pace_lb ?? null,
-    heightIn: profile?.height_in ?? null,
+    startingWeightLb: profile?.starting_weight_lb == null ? null : Number(profile.starting_weight_lb),
+    goalWeightLb: profile?.goal_weight_lb == null ? null : Number(profile.goal_weight_lb),
+    weeklyPaceLb: profile?.weekly_pace_lb == null ? null : Number(profile.weekly_pace_lb),
+    heightIn: profile?.height_in == null ? null : Number(profile.height_in),
     milestones: milestoneRows.map((r) => ({
       pct: r.milestone_pct as number,
       earnedAt: toDateString(r.earned_at),
@@ -139,69 +136,52 @@ export async function getWeightHistory(): Promise<WeightHistory> {
   };
 }
 
-export type FamilyRank = { place: number; totalRanked: number } | null;
-
-/**
- * Ranks the current profile against the rest of the household by percent
- * of body weight lost so far (starting_weight_lb vs. most recent weigh-in)
- * — the same metric the milestone system uses. Returns null for a profile
- * that isn't ranked yet (no starting weight / no weigh-in logged).
- */
-export async function getFamilyRank(): Promise<FamilyRank> {
-  const profileId = await requireProfileId();
-
-  const rows = await sql`
-    select p.id,
-           p.starting_weight_lb,
-           latest.weight_lb as current_weight_lb
-    from profiles p
-    join profiles me on me.id = ${profileId}
-    left join lateral (
-      select weight_lb from weigh_ins
-      where profile_id = p.id
-      order by logged_date desc
-      limit 1
-    ) latest on true
-    where p.household_id = me.household_id
-  `;
-
-  const ranked = rows
-    .map((r) => {
-      const starting = r.starting_weight_lb as number | null;
-      const current = r.current_weight_lb as number | null;
-      if (starting == null || current == null || starting <= 0) return null;
-      const pct = Math.max(0, ((starting - current) / starting) * 100);
-      return { id: r.id as string, pct };
-    })
-    .filter((r): r is { id: string; pct: number } => r !== null)
-    .sort((a, b) => b.pct - a.pct);
-
-  const index = ranked.findIndex((r) => r.id === profileId);
-  if (index === -1) return null;
-
-  return { place: index + 1, totalRanked: ranked.length };
-}
-
-const goalsSchema = z.object({
+const aboutMeSchema = z.object({
+  displayName: z.string().trim().min(1, "Name is required").max(60),
+  currentWeightLb: z.number().min(50).max(600).nullable(),
   goalWeightLb: z.number().min(50).max(600).nullable(),
+  heightIn: z.number().min(24).max(96).nullable(),
+  age: z.number().int().min(1).max(120).nullable(),
+  sex: z.enum(["male", "female"]).nullable(),
   weeklyPaceLb: z.number().min(0.25).max(5).nullable(),
-  heightIn: z.number().min(36).max(96).nullable(),
 });
 
-/** Updates goal weight, target weekly pace, and height (for BMI) — all optional/settable independently. */
-export async function setGoals(input: unknown): Promise<ActionResult> {
-  const parsed = goalsSchema.safeParse(input);
+/**
+ * Saves the "About me" card on the Me screen. Current weight, when it
+ * differs from the latest weigh-in, is logged as today's weigh-in (so it
+ * shows up on the chart like any other).
+ */
+export async function setAboutMe(input: unknown): Promise<ActionResult> {
+  const parsed = aboutMeSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid goal settings." };
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Please check your entries." };
   }
-  const { goalWeightLb, weeklyPaceLb, heightIn } = parsed.data;
+  const { displayName, currentWeightLb, goalWeightLb, heightIn, age, sex, weeklyPaceLb } = parsed.data;
   const profileId = await requireProfileId();
+  await ensureSchema();
 
   await sql`
     update profiles
-    set goal_weight_lb = ${goalWeightLb}, weekly_pace_lb = ${weeklyPaceLb}, height_in = ${heightIn}
+    set display_name = ${displayName},
+        goal_weight_lb = ${goalWeightLb},
+        weekly_pace_lb = ${weeklyPaceLb},
+        height_in = ${heightIn},
+        age = ${age},
+        sex = ${sex}
     where id = ${profileId}
   `;
+
+  if (currentWeightLb != null) {
+    const latest = await sql`
+      select weight_lb from weigh_ins where profile_id = ${profileId}
+      order by logged_date desc limit 1
+    `;
+    const latestLb = latest[0] ? Number(latest[0].weight_lb) : null;
+    if (latestLb == null || Math.abs(latestLb - currentWeightLb) >= 0.05) {
+      const logged = await logWeighIn({ weightLb: currentWeightLb });
+      if (!logged.ok) return logged;
+    }
+  }
 
   return { ok: true, data: undefined };
 }

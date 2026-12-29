@@ -2,55 +2,37 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AppIcon } from "./AppIcon";
+import { AppIcon, type AppIconName } from "./AppIcon";
 
-/**
- * 5-tab bottom nav: Home, Progress, Versus (head-to-head match-up — not
- * built yet, links to a coming-soon placeholder), Plan, and Me. Versus
- * sits in line with the other tabs like any other, greyed out unless it's
- * the active screen. Plan has no screen yet (Libraries/Today's Wellness
- * Plan is a later build phase) so it's shown disabled.
- */
+const TABS: { href: string; label: string; icon: AppIconName }[] = [
+  { href: "/home", label: "Home", icon: "home" },
+  { href: "/weight", label: "Progress", icon: "progress" },
+  { href: "/leaderboard", label: "Leaderboard", icon: "all-time-leader" },
+  { href: "/me", label: "Me", icon: "profile" },
+];
+
+/** 4-tab bottom nav: Home, Progress, Leaderboard, Me. */
 export function BottomNav() {
   const pathname = usePathname();
 
-  const tabClass = (active: boolean) =>
-    `flex flex-col items-center gap-1 px-2 py-1 text-sm font-medium ${
-      active ? "text-green-700" : "text-slate-400"
-    }`;
-  const iconClass = (active: boolean) => (active ? "" : "opacity-40 grayscale");
-
   return (
     <nav className="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-20">
-      <div className="max-w-sm mx-auto flex items-center justify-between px-4 py-2">
-        <Link href="/home" className={tabClass(pathname === "/home")}>
-          <AppIcon name="home" size={32} className={iconClass(pathname === "/home")} />
-          Home
-        </Link>
-
-        <Link href="/weight" className={tabClass(pathname === "/weight")}>
-          <AppIcon name="progress" size={32} className={iconClass(pathname === "/weight")} />
-          Progress
-        </Link>
-
-        <Link href="/versus" className={tabClass(pathname === "/versus")}>
-          <AppIcon name="versus" size={32} className={iconClass(pathname === "/versus")} />
-          Versus
-        </Link>
-
-        <span
-          aria-disabled="true"
-          title="Coming soon"
-          className="flex flex-col items-center gap-1 px-2 py-1 text-sm font-medium text-slate-300"
-        >
-          <AppIcon name="plan-calendar" size={32} className="opacity-40 grayscale" />
-          Plan
-        </span>
-
-        <Link href="/me" className={tabClass(pathname === "/me")}>
-          <AppIcon name="profile" size={32} className={iconClass(pathname === "/me")} />
-          Me
-        </Link>
+      <div className="max-w-sm mx-auto flex items-center justify-around px-4 py-2">
+        {TABS.map((t) => {
+          const active = pathname === t.href;
+          return (
+            <Link
+              key={t.href}
+              href={t.href}
+              className={`flex flex-col items-center gap-1 px-2 py-1 text-sm font-medium ${
+                active ? "text-green-700" : "text-slate-400"
+              }`}
+            >
+              <AppIcon name={t.icon} size={32} className={active ? "" : "opacity-40 grayscale"} />
+              {t.label}
+            </Link>
+          );
+        })}
       </div>
     </nav>
   );

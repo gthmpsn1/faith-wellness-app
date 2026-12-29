@@ -2,14 +2,24 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentProfile } from "@/lib/profiles";
 import { getWeightHistory } from "@/app/actions/weighin";
-import { calcTargetDate, calcProgressToGoalPct } from "@/lib/weight-math";
+import { calcTargetDate, calcProgressToGoalPct, calcBmi } from "@/lib/weight-math";
+import { todayDateString } from "@/lib/dates";
+import { formatWeight } from "@/lib/format";
 import { AppHeader } from "@/components/AppHeader";
 import { BottomNav } from "@/components/BottomNav";
-import { WeightChart } from "@/components/WeightChart";
+import { TimeChart, type ChartZone } from "@/components/TimeChart";
 import { WeightGoalCard } from "@/components/WeightGoalCard";
 import { MilestonesCard } from "@/components/MilestonesCard";
 
 export const dynamic = "force-dynamic";
+
+/** Standard adult BMI ranges (CDC). Not used for kids and teens, whose BMI is judged by age and sex. */
+const ADULT_BMI_ZONES: ChartZone[] = [
+  { from: 0, to: 18.5, color: "#60a5fa", label: "Under 18.5" },
+  { from: 18.5, to: 25, color: "#22c55e", label: "18.5 to 24.9" },
+  { from: 25, to: 30, color: "#f59e0b", label: "25 to 29.9" },
+  { from: 30, to: 100, color: "#ef4444", label: "30 and up" },
+];
 
 function BackChevron() {
   return (
@@ -26,6 +36,7 @@ export default async function WeightPage() {
   const history = await getWeightHistory();
   const points = history.points;
   const latest = points[points.length - 1];
+  const today = todayDateString();
 
   const percentLost =
     history.startingWeightLb && latest
@@ -41,6 +52,24 @@ export default async function WeightPage() {
       ? calcTargetDate(latest.weightLb, history.goalWeightLb, history.weeklyPaceLb)
       : null;
 
+  const heightIn = history.heightIn;
+  const bmi = latest && heightIn ? calcBmi(latest.weightLb, heightIn) : null;
+  const age = profile.age == null ? null : Number(profile.age);
+  const showAdultZones = age == null || age >= 20;
+
+  const weightPoints = points.map((p) => ({ date: p.loggedDate, value: p.weightLb }));
+  const bmiPoints = heightIn ? points.map((p) => ({ date: p.loggedDate, value: calcBmi(p.weightLb, heightIn) })) : [];
+
+  const paceLine =
+    points.length > 0 && history.weeklyPaceLb
+      ? {
+          startDate: points[0].loggedDate,
+          startValue: history.startingWeightLb ?? points[0].weightLb,
+          perWeek: history.weeklyPaceLb,
+          label: `Your pace (${formatWeight(history.weeklyPaceLb)} lb/week)`,
+        }
+      : null;
+
   return (
     <div className="flex-1 flex flex-col">
       <AppHeader />
@@ -50,7 +79,7 @@ export default async function WeightPage() {
             <Link href="/home" aria-label="Back" className="text-slate-700 hover:text-slate-900 -ml-1 p-1">
               <BackChevron />
             </Link>
-            <h1 className="font-extrabold text-2xl text-slate-900 leading-tight">Weight &amp; Goals</h1>
+            <h1 className="font-extrabold text-2xl text-slate-900 leading-tight">Progress</h1>
           </div>
 
           {!latest ? (
@@ -61,47 +90,78 @@ export default async function WeightPage() {
             </div>
           ) : (
             <>
-              {/* 1. My Weight Loss Goal (current weight, goal weight, pace) */}
-              <WeightGoalCard
-                progressPct={progressPct}
-                lastWeightLb={latest.weightLb}
-                goalWeightLb={history.goalWeightLb}
-                weeklyPaceLb={history.weeklyPaceLb}
-              />
-
-              {/* 2. On pace to hit goal */}
-              {targetDate && (
-                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 text-center">
-                  <p className="text-xs text-slate-500">On pace to hit your goal around</p>
-                  <p className="font-bold text-slate-800">
-                    {targetDate.toLocaleDateString(undefined, {
-                      month: "long",
-                      day: "numeric",
-                      year: "numeric",
-                    })}
-                  </p>
-                </div>
-              )}
-
-              {/* 3. Weight History — adjustable time frame */}
-              <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4">
-                <div className="flex items-baseline justify-between mb-1.5">
-                  <h3 className="font-bold text-base text-slate-800">Weight History</h3>
-                  {percentLost > 0 && (
-                    <span className="text-sm font-semibold text-green-700">
-                      {percentLost.toFixed(1)}% lost
-                    </span>
-                  )}
-                </div>
-                <WeightChart points={points} goalWeightLb={history.goalWeightLb} />
-              </div>
-
-              {/* 4. Milestones — 1% of starting weight per milestone */}
+              {/* 1. Milestones — 1% of starting weight per milestone */}
               <MilestonesCard
                 startingWeightLb={history.startingWeightLb}
                 currentWeightLb={latest.weightLb}
                 milestones={history.milestones}
               />
+
+              {/* 2. My Weight Loss Goal + goal date */}
+              <WeightGoalCard
+                progressPct={progressPct}
+                lastWeightLb={latest.weightLb}
+                bmi={bmi}
+                goalWeightLb={history.goalWeightLb}
+                weeklyPaceLb={history.weeklyPaceLb}
+              />
+              {targetDate && (
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 text-center">
+                  <p className="text-xs text-slate-500">At your pace, you&apos;ll reach your goal around</p>
+                  <p className="font-bold text-slate-800">
+                    {targetDate.toLocaleDateString("en-US", {
+                      month: "long",
+                      day: "numeric",
+                      year: "numeric",
+                      timeZone: "America/Los_Angeles",
+                    })}
+                  </p>
+                </div>
+              )}
+
+              {/* 3. Weight History */}
+              <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4">
+                <div className="flex items-baseline justify-between mb-1.5">
+                  <h3 className="font-bold text-base text-slate-800">Weight History</h3>
+                  {percentLost > 0 && (
+                    <span className="text-sm font-semibold text-green-700">{percentLost.toFixed(1)}% lost</span>
+                  )}
+                </div>
+                <TimeChart
+                  points={weightPoints}
+                  today={today}
+                  unit="weight"
+                  goalValue={history.goalWeightLb}
+                  paceLine={paceLine}
+                />
+              </div>
+
+              {/* 4. BMI History */}
+              <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4">
+                <div className="flex items-baseline justify-between mb-1.5">
+                  <h3 className="font-bold text-base text-slate-800">BMI History</h3>
+                  {bmi != null && <span className="text-sm font-semibold text-slate-700">BMI {bmi.toFixed(1)}</span>}
+                </div>
+                {heightIn ? (
+                  <>
+                    <TimeChart
+                      points={bmiPoints}
+                      today={today}
+                      unit="BMI"
+                      zones={showAdultZones ? ADULT_BMI_ZONES : []}
+                    />
+                    {!showAdultZones && (
+                      <p className="text-xs text-slate-500 mt-2">
+                        For kids and teens, BMI is judged by age and sex, so the adult ranges aren&apos;t shown.
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <Link href="/me" className="text-sm font-semibold text-green-700 underline">
+                    Add your height in your profile to see your BMI.
+                  </Link>
+                )}
+              </div>
             </>
           )}
         </div>

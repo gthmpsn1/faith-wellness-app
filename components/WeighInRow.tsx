@@ -22,8 +22,6 @@ export function WeighInRow({
   const [done, setDone] = useState(weighedInToday);
   const [open, setOpen] = useState(false);
   const [weight, setWeight] = useState(lastWeightLb != null ? String(lastWeightLb) : "");
-  const [showWaist, setShowWaist] = useState(false);
-  const [waist, setWaist] = useState("");
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -46,10 +44,9 @@ export function WeighInRow({
       setError("Enter a weight between 50 and 600 lbs.");
       return;
     }
-    const waistIn = showWaist && waist ? parseFloat(waist) : undefined;
     setError(null);
     startTransition(async () => {
-      const result = await logWeighIn({ weightLb, waistIn });
+      const result = await logWeighIn({ weightLb });
       if (!result.ok) {
         setError(result.error);
         return;
@@ -110,26 +107,6 @@ export function WeighInRow({
               placeholder="Weight (lbs)"
               className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base"
             />
-
-            {!showWaist ? (
-              <button
-                type="button"
-                onClick={() => setShowWaist(true)}
-                className="text-xs text-slate-500 underline mt-2"
-              >
-                + Add waist measurement
-              </button>
-            ) : (
-              <input
-                type="number"
-                inputMode="decimal"
-                step="0.1"
-                value={waist}
-                onChange={(e) => setWaist(e.target.value)}
-                placeholder="Waist (inches)"
-                className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-base"
-              />
-            )}
 
             {error && <p className="text-xs text-red-600 mt-2">{error}</p>}
 

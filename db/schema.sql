@@ -134,3 +134,9 @@ create table if not exists milestones_earned (
 
 create index if not exists idx_milestones_earned_profile
   on milestones_earned(profile_id);
+
+-- Dec 2026 update: About me fields + exercise as a daily item.
+-- (The app also adds these on its own at startup; see lib/ensure-schema.ts.)
+alter table profiles add column if not exists age smallint;
+alter table profiles add column if not exists sex text;
+alter table daily_habit_logs add column if not exists exercise_done boolean not null default false;
