@@ -55,6 +55,7 @@ export default async function MePage() {
               displayName: profile.display_name,
               startingWeightLb: history.startingWeightLb,
               startDate: history.points[0]?.loggedDate ?? null,
+              updatedAt: profile.updated_at ? new Date(profile.updated_at).toISOString() : null,
               goalWeightLb: history.goalWeightLb,
               heightIn: history.heightIn,
               age: profile.age == null ? null : Number(profile.age),

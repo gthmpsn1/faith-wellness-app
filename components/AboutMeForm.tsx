@@ -15,6 +15,7 @@ export function AboutMeForm({
     displayName: string;
     startingWeightLb: number | null;
     startDate: string | null;
+    updatedAt: string | null;
     goalWeightLb: number | null;
     heightIn: number | null;
     age: number | null;
@@ -61,7 +62,20 @@ export function AboutMeForm({
 
   return (
     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 space-y-3">
-      <h3 className="font-bold text-base text-slate-800">About me</h3>
+      <div className="flex items-baseline justify-between gap-2">
+        <h3 className="font-bold text-base text-slate-800">About me</h3>
+        {initial.updatedAt && (
+          <span className="text-[11px] text-slate-400">
+            Last updated{" "}
+            {new Intl.DateTimeFormat("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+              timeZone: "America/Los_Angeles",
+            }).format(new Date(initial.updatedAt))}
+          </span>
+        )}
+      </div>
 
       <label className="block text-xs text-slate-500">
         Name (what you want to be called)
