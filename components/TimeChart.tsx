@@ -24,8 +24,8 @@ function shortDate(d: string) {
 
 /**
  * Time-based line chart (hand-rolled SVG). The x-axis is real calendar
- * time: 1M / 3M / 6M show that many months back from today, plus a little
- * room ahead so the pace line shows where you're headed. The y-axis is
+ * time: 1M / 3M / 6M show that many months starting from the first
+ * weigh-in (6M by default), so the pace line shows where you're headed. The y-axis is
  * labeled with the chart's own units (pounds or BMI).
  */
 export function TimeChart({
@@ -37,7 +37,7 @@ export function TimeChart({
   goalValue = null,
   paceLine = null,
   zones = [],
-  defaultRange = 1,
+  defaultRange = 2,
 }: {
   points: ChartPoint[];
   today: string;
@@ -55,11 +55,15 @@ export function TimeChart({
   const chart = useMemo(() => {
     if (points.length === 0) return null;
     const days = RANGES[rangeIdx].days;
+    // The window starts at the first weigh-in and runs forward, so the
+    // pace line projects ahead. Once there's more history than the
+    // window holds, it slides so today stays in view.
+    const firstMs = toMs(points[0].date);
     const nowMs = Math.max(toMs(points[points.length - 1].date), toMs(today));
-    const startMs = nowMs - days * DAY_MS;
-    const endMs = nowMs + Math.round(days * 0.25) * DAY_MS;
+    const startMs = Math.max(firstMs, nowMs - Math.round(days * 0.8) * DAY_MS);
+    const endMs = startMs + days * DAY_MS;
 
-    const visible = points.filter((p) => toMs(p.date) >= startMs);
+    const visible = points.filter((p) => toMs(p.date) >= startMs && toMs(p.date) <= endMs);
 
     const paceAt = (ms: number) => {
       if (!paceLine) return null;
