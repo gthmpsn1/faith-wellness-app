@@ -18,7 +18,13 @@ export function MilestonesCard({
   milestones: Milestone[];
 }) {
   const maxEarnedPct = milestones.length > 0 ? milestones[milestones.length - 1].pct : 0;
-  const nextPct = maxEarnedPct + 1;
+  // Reached today but not locked in yet (that happens overnight)?
+  const reachedPct =
+    startingWeightLb != null && currentWeightLb != null && startingWeightLb > 0
+      ? Math.floor(((startingWeightLb - currentWeightLb) / startingWeightLb) * 100)
+      : 0;
+  const pendingPct = reachedPct > maxEarnedPct ? reachedPct : null;
+  const nextPct = Math.max(maxEarnedPct, reachedPct) + 1;
   const targetWeightLb =
     startingWeightLb != null ? startingWeightLb * (1 - nextPct / 100) : null;
   const lbsToGo =
@@ -41,11 +47,13 @@ export function MilestonesCard({
             </div>
             <div>
               <p className="font-bold text-lg text-slate-900 leading-tight">
-                {lbsToGo === 0 ? "Milestone ready!" : `${formatWeight(lbsToGo)} lb to go`}
+                {formatWeight(lbsToGo)} lbs to your {nextPct}% milestone
               </p>
-              <p className="text-sm text-slate-500 leading-tight mt-0.5">
-                for your {nextPct}% milestone.
-              </p>
+              {pendingPct != null && (
+                <p className="text-sm text-green-700 leading-tight mt-0.5">
+                  You reached {pendingPct}%! It locks in tonight.
+                </p>
+              )}
             </div>
           </div>
         ) : (

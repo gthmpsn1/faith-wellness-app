@@ -7,7 +7,7 @@ import { Avatar } from "@/components/Avatar";
 import { LockButton } from "@/components/LockButton";
 import { AppHeader } from "@/components/AppHeader";
 import { BottomNav } from "@/components/BottomNav";
-import { GoalsForm } from "@/components/GoalsForm";
+import { AboutMeForm } from "@/components/AboutMeForm";
 
 export const dynamic = "force-dynamic";
 
@@ -51,20 +51,17 @@ export default async function MePage() {
             </Link>
           )}
 
-          <GoalsForm
-            initialGoalWeightLb={history.goalWeightLb}
-            initialWeeklyPaceLb={history.weeklyPaceLb}
+          <AboutMeForm
+            initial={{
+              displayName: profile.display_name,
+              currentWeightLb: latest?.weightLb ?? null,
+              goalWeightLb: history.goalWeightLb,
+              heightIn: history.heightIn,
+              age: profile.age == null ? null : Number(profile.age),
+              sex: profile.sex ?? null,
+              weeklyPaceLb: history.weeklyPaceLb,
+            }}
           />
-
-          {latest?.waistIn != null && (
-            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4">
-              <h3 className="font-bold text-base text-slate-800 mb-1.5">Body Stats</h3>
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-slate-500">Waist</span>
-                <span className="font-bold text-slate-800">{latest.waistIn}&quot;</span>
-              </div>
-            </div>
-          )}
 
           <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 flex items-center justify-between">
             <span className="font-semibold text-slate-700">Not you?</span>

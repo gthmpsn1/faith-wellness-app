@@ -34,7 +34,7 @@ export function DevotionCheckbox({ initialDone }: { initialDone: boolean }) {
   return (
     <ChallengeRow
       icon="devotion-bible"
-      title="Devotion"
+      title="Devotion (30 minutes minimum)"
       subtitle="Complete today's devotion."
       done={done}
       onTap={isPending ? undefined : toggle}

@@ -1,3 +1,5 @@
+export type Sex = "male" | "female";
+
 export type Profile = {
   id: string;
   household_id: string;
@@ -8,6 +10,8 @@ export type Profile = {
   weekly_pace_lb: number | null;
   starting_weight_lb: number | null;
   height_in: number | null;
+  age: number | null;
+  sex: Sex | null;
   created_at: string;
   updated_at: string;
 };

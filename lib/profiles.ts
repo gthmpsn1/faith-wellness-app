@@ -1,12 +1,14 @@
 import { sql } from "@/lib/db";
 import { getSessionProfileId } from "@/lib/session";
+import { ensureSchema } from "@/lib/ensure-schema";
 import type { PublicProfile } from "@/lib/types";
 
 /** All profiles in the (single, for now) household, for the picker screen. */
 export async function listProfiles(): Promise<PublicProfile[]> {
+  await ensureSchema();
   const rows = await sql`
     select id, household_id, display_name, photo_url, is_admin,
-           goal_weight_lb, weekly_pace_lb, starting_weight_lb, height_in, created_at, updated_at
+           goal_weight_lb, weekly_pace_lb, starting_weight_lb, height_in, age, sex, created_at, updated_at
     from profiles
     order by created_at asc
   `;
@@ -14,9 +16,10 @@ export async function listProfiles(): Promise<PublicProfile[]> {
 }
 
 export async function getProfile(id: string): Promise<PublicProfile | null> {
+  await ensureSchema();
   const rows = await sql`
     select id, household_id, display_name, photo_url, is_admin,
-           goal_weight_lb, weekly_pace_lb, starting_weight_lb, height_in, created_at, updated_at
+           goal_weight_lb, weekly_pace_lb, starting_weight_lb, height_in, age, sex, created_at, updated_at
     from profiles
     where id = ${id}
   `;
