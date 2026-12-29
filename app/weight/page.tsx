@@ -98,7 +98,6 @@ export default async function WeightPage() {
               <MilestonesCard
                 startingWeightLb={history.startingWeightLb}
                 currentWeightLb={latest.weightLb}
-                milestones={history.milestones}
               />
 
               {/* 2. My Weight Loss Goal + goal date */}

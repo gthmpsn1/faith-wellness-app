@@ -26,8 +26,9 @@ import type { Sex } from "@/lib/types";
  *   Daily Challenge.
  * Monthly trophy: 20 completed Daily Challenges in one calendar month
  *   (against yourself, not a race).
- * Milestones: 1 per 1% of starting weight lost (locked in nightly by the
- *   lock-milestones cron; see app/actions/milestones.ts).
+ * Milestones: 1 per 1% of starting weight lost, judged by the latest
+ *   weigh-in. Gain weight back and the milestones above your current %
+ *   drop off (and out of All-Time) until you lose it again.
  * Versus (head-to-head, ties share the win, only finished periods count):
  *   - Monthly Versus: most completed Daily Challenges in a month.
  *   - Weekly % Loss: biggest % of body weight lost in a week.
@@ -174,7 +175,7 @@ export async function getHouseholdStats(profileId: string): Promise<HouseholdSta
   const householdId = householdRows[0]?.household_id as string | undefined;
   if (!householdId) throw new Error("Profile not found.");
 
-  const [profileRows, habitRows, weighInRows, tapRows, milestoneRows] = await Promise.all([
+  const [profileRows, habitRows, weighInRows, tapRows] = await Promise.all([
     sql`
       select id, display_name, photo_url, starting_weight_lb, height_in, age, sex
       from profiles where household_id = ${householdId} order by created_at asc
@@ -194,12 +195,6 @@ export async function getHouseholdStats(profileId: string): Promise<HouseholdSta
       select t.profile_id::text as pid, t.week_start::text as w, t.taps
       from workout_taps t join profiles p on p.id = t.profile_id
       where p.household_id = ${householdId}
-    `,
-    sql`
-      select m.profile_id::text as pid, count(*)::int as n
-      from milestones_earned m join profiles p on p.id = m.profile_id
-      where p.household_id = ${householdId}
-      group by m.profile_id
     `,
   ]);
 
@@ -241,9 +236,13 @@ export async function getHouseholdStats(profileId: string): Promise<HouseholdSta
     r.weighInDates.add(d);
   }
   for (const t of tapRows) raws.get(t.pid as string)?.legacyTaps.set(toDateString(t.w), Number(t.taps));
-  for (const m of milestoneRows) {
-    const r = raws.get(m.pid as string);
-    if (r) r.milestones = Number(m.n);
+  for (const r of raws.values()) {
+    const first = r.weighIns[0];
+    const last = r.weighIns[r.weighIns.length - 1];
+    if (first) r.startingWeightLb = first.weightLb; // start = earliest weigh-in
+    if (first && last && first.weightLb > 0) {
+      r.milestones = Math.max(0, Math.floor(((first.weightLb - last.weightLb) / first.weightLb) * 100));
+    }
   }
 
   // Completed Daily Challenges (3 of 4 on the same day).
