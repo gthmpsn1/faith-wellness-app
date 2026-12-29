@@ -5,7 +5,7 @@ import type { TrophySummary } from "@/lib/stats";
 function Tile({ label, icon, value }: { label: string; icon: ReactNode; value: number }) {
   return (
     <div className="flex flex-col items-center text-center">
-      <p className="text-[11px] font-semibold text-slate-500 leading-tight h-7 flex items-end justify-center">
+      <p className="text-[11px] font-semibold text-slate-500 leading-tight h-7 flex items-end justify-center whitespace-pre-line">
         {label}
       </p>
       <div className="h-14 flex items-center justify-center">{icon}</div>
@@ -44,10 +44,10 @@ export function MyTrophies({ trophies }: { trophies: TrophySummary }) {
       <div className="border-t border-slate-100 pt-2">
         <h3 className="font-bold text-base text-slate-800 px-1 mb-1">Versus</h3>
         <div className="grid grid-cols-4 gap-1">
-          <Tile label="Challenges" icon={icon("versus")} value={trophies.versusMonthly} />
-          <Tile label="Weekly % Lost" icon={icon("percent-lost")} value={trophies.versusWeeklyPct} />
-          <Tile label="Monthly % Lost" icon={icon("percent-lost")} value={trophies.versusMonthlyPct} />
-          <Tile label="All time" icon={icon("versus")} value={trophies.versusTotal} />
+          <Tile label={"Daily\nChallenges"} icon={icon("versus")} value={trophies.versusMonthly} />
+          <Tile label={"Weekly\n% Loss"} icon={icon("percent-lost")} value={trophies.versusWeeklyPct} />
+          <Tile label={"Monthly\n% Loss"} icon={icon("percent-lost")} value={trophies.versusMonthlyPct} />
+          <Tile label="All-Time" icon={icon("versus")} value={trophies.versusTotal} />
         </div>
       </div>
     </div>
