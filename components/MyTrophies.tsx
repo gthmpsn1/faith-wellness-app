@@ -33,10 +33,10 @@ export function MyTrophies({ trophies }: { trophies: TrophySummary }) {
       <div>
         <h3 className="font-bold text-base text-slate-800 px-1 mb-1">My Trophies</h3>
         <div className="grid grid-cols-5 gap-1">
-          <Tile label="Milestones" icon={medal} value={trophies.milestones} />
           <Tile label="Daily" icon={icon("daily-trophy")} value={trophies.daily} />
           <Tile label="Weekly" icon={icon("weekly-trophy")} value={trophies.weekly} />
           <Tile label="Monthly" icon={icon("monthly-trophy")} value={trophies.monthly} />
+          <Tile label="Milestones" icon={medal} value={trophies.milestones} />
           <Tile label="All-Time" icon={icon("all-time-leader")} value={trophies.allTime} />
         </div>
       </div>
