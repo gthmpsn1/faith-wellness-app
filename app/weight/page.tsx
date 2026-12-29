@@ -72,6 +72,19 @@ export default async function WeightPage() {
         }
       : null;
 
+  // BMI moves in a straight line with weight, so the weight pace line maps
+  // straight onto a BMI pace line for the same person.
+  const bmiPaceLine =
+    paceLine && heightIn
+      ? {
+          startDate: paceLine.startDate,
+          startValue: calcBmi(paceLine.startValue, heightIn),
+          perWeek: calcBmi(paceLine.perWeek, heightIn),
+          label: "Your pace",
+        }
+      : null;
+  const bmiGoal = history.goalWeightLb && heightIn ? calcBmi(history.goalWeightLb, heightIn) : null;
+
   return (
     <div className="flex-1 flex flex-col">
       <AppHeader />
@@ -162,6 +175,8 @@ export default async function WeightPage() {
                       today={today}
                       unit="BMI"
                       axisLabel="BMI"
+                      paceLine={bmiPaceLine}
+                      goalValue={bmiGoal}
                       zones={showAdultZones ? ADULT_BMI_ZONES : []}
                     />
                     {!showAdultZones && (
