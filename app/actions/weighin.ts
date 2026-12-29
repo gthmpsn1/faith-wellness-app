@@ -139,7 +139,7 @@ export async function getWeightHistory(): Promise<WeightHistory> {
 
 const aboutMeSchema = z.object({
   displayName: z.string().trim().min(1, "Name is required").max(60),
-  currentWeightLb: z.number().min(50).max(600).nullable(),
+  startingWeightLb: z.number().min(50).max(600).nullable(),
   goalWeightLb: z.number().min(50).max(600).nullable(),
   heightIn: z.number().min(24).max(96).nullable(),
   age: z.number().int().min(1).max(120).nullable(),
@@ -148,16 +148,15 @@ const aboutMeSchema = z.object({
 });
 
 /**
- * Saves the "About me" card on the Me screen. Current weight, when it
- * differs from the latest weigh-in, is logged as today's weigh-in (so it
- * shows up on the chart like any other).
+ * Saves the "About me" card on the Me screen. Starting weight is the
+ * first weigh-in, so editing it here edits that entry.
  */
 export async function setAboutMe(input: unknown): Promise<ActionResult> {
   const parsed = aboutMeSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Please check your entries." };
   }
-  const { displayName, currentWeightLb, goalWeightLb, heightIn, age, sex, weeklyPaceLb } = parsed.data;
+  const { displayName, startingWeightLb, goalWeightLb, heightIn, age, sex, weeklyPaceLb } = parsed.data;
   const profileId = await requireProfileId();
   await ensureSchema();
 
@@ -172,15 +171,22 @@ export async function setAboutMe(input: unknown): Promise<ActionResult> {
     where id = ${profileId}
   `;
 
-  if (currentWeightLb != null) {
-    const latest = await sql`
-      select weight_lb from weigh_ins where profile_id = ${profileId}
-      order by logged_date desc limit 1
+  if (startingWeightLb != null) {
+    // The starting weight is the first weigh-in, so changing it here
+    // changes that first entry (or logs today's if there isn't one yet).
+    const first = await sql`
+      select logged_date, weight_lb from weigh_ins where profile_id = ${profileId}
+      order by logged_date asc limit 1
     `;
-    const latestLb = latest[0] ? Number(latest[0].weight_lb) : null;
-    if (latestLb == null || Math.abs(latestLb - currentWeightLb) >= 0.05) {
-      const logged = await logWeighIn({ weightLb: currentWeightLb });
+    if (first.length === 0) {
+      const logged = await logWeighIn({ weightLb: startingWeightLb });
       if (!logged.ok) return logged;
+    } else if (Math.abs(Number(first[0].weight_lb) - startingWeightLb) >= 0.05) {
+      await sql`
+        update weigh_ins set weight_lb = ${startingWeightLb}
+        where profile_id = ${profileId} and logged_date = ${first[0].logged_date}
+      `;
+      await syncStartingWeight(profileId);
     }
   }
 

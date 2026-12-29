@@ -20,7 +20,6 @@ export default async function MePage() {
     getWeightHistory(),
   ]);
 
-  const latest = history.points[history.points.length - 1];
 
   return (
     <div className="flex-1 flex flex-col">
@@ -54,7 +53,8 @@ export default async function MePage() {
           <AboutMeForm
             initial={{
               displayName: profile.display_name,
-              currentWeightLb: latest?.weightLb ?? null,
+              startingWeightLb: history.startingWeightLb,
+              startDate: history.points[0]?.loggedDate ?? null,
               goalWeightLb: history.goalWeightLb,
               heightIn: history.heightIn,
               age: profile.age == null ? null : Number(profile.age),
