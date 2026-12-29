@@ -42,13 +42,12 @@ export function MyTrophies({ trophies }: { trophies: TrophySummary }) {
       </div>
 
       <div className="border-t border-slate-100 pt-2">
-        <h3 className="font-bold text-base text-slate-800 px-1">Versus</h3>
-        <p className="text-xs text-slate-500 px-1 mb-1">Head to head with the family. Ties share the win.</p>
+        <h3 className="font-bold text-base text-slate-800 px-1 mb-1">Versus</h3>
         <div className="grid grid-cols-4 gap-1">
-          <Tile label="Monthly Challenges" icon={icon("versus")} value={trophies.versusMonthly} />
+          <Tile label="Challenges" icon={icon("versus")} value={trophies.versusMonthly} />
           <Tile label="Weekly % Lost" icon={icon("percent-lost")} value={trophies.versusWeeklyPct} />
           <Tile label="Monthly % Lost" icon={icon("percent-lost")} value={trophies.versusMonthlyPct} />
-          <Tile label="All-Time Versus" icon={icon("versus")} value={trophies.versusTotal} />
+          <Tile label="All time" icon={icon("versus")} value={trophies.versusTotal} />
         </div>
       </div>
     </div>

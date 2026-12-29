@@ -63,7 +63,7 @@ export default async function HomePage() {
               <p className="font-bold text-3xl text-slate-800 leading-tight">{profile.display_name}</p>
               {showPlace && place != null && (
                 <p className="text-xs font-semibold text-green-700 leading-tight mt-0.5">
-                  {ordinal(place)} place, all-time trophy leaders
+                  {ordinal(place)} place, all-time trophy leader
                 </p>
               )}
             </div>

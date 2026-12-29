@@ -5,6 +5,7 @@ import { sql } from "@/lib/db";
 import { getSessionProfileId } from "@/lib/session";
 import { todayDateString, toDateString } from "@/lib/dates";
 import { ensureSchema } from "@/lib/ensure-schema";
+import { syncStartingWeight } from "@/lib/weights";
 import type { ActionResult } from "./profile";
 
 export type WeighInSummary = {
@@ -54,17 +55,13 @@ export async function logWeighIn(input: unknown): Promise<ActionResult<WeighInSu
   const { goal_weight_lb: goalWeightLb, weekly_pace_lb: weeklyPaceLb, height_in: heightIn } =
     profileRows[0] as { goal_weight_lb: number | null; weekly_pace_lb: number | null; height_in: number | null };
 
-  if (startingWeightLb == null) {
-    startingWeightLb = weightLb;
-    await sql`update profiles set starting_weight_lb = ${weightLb} where id = ${profileId}`;
-  }
-
   await sql`
     insert into weigh_ins (profile_id, weight_lb, logged_date)
     values (${profileId}, ${weightLb}, ${today})
     on conflict (profile_id, logged_date)
     do update set weight_lb = excluded.weight_lb
   `;
+  startingWeightLb = (await syncStartingWeight(profileId)) ?? weightLb;
 
   const percentLost = Math.max(0, ((startingWeightLb - weightLb) / startingWeightLb) * 100);
 
@@ -120,12 +117,16 @@ export async function getWeightHistory(): Promise<WeightHistory> {
     | { starting_weight_lb: number | null; goal_weight_lb: number | null; weekly_pace_lb: number | null; height_in: number | null }
     | undefined;
 
+  const firstWeight = pointRows[0] ? Number(pointRows[0].weight_lb) : null;
+  const storedStart = profile?.starting_weight_lb == null ? null : Number(profile.starting_weight_lb);
+  if (firstWeight !== storedStart) await syncStartingWeight(profileId);
+
   return {
     points: pointRows.map((r) => ({
       weightLb: Number(r.weight_lb),
       loggedDate: toDateString(r.logged_date),
     })),
-    startingWeightLb: profile?.starting_weight_lb == null ? null : Number(profile.starting_weight_lb),
+    startingWeightLb: firstWeight,
     goalWeightLb: profile?.goal_weight_lb == null ? null : Number(profile.goal_weight_lb),
     weeklyPaceLb: profile?.weekly_pace_lb == null ? null : Number(profile.weekly_pace_lb),
     heightIn: profile?.height_in == null ? null : Number(profile.height_in),
