@@ -6,7 +6,8 @@ import { AppHeader } from "@/components/AppHeader";
 import { BottomNav } from "@/components/BottomNav";
 import { Avatar } from "@/components/Avatar";
 import { AppIcon, type AppIconName } from "@/components/AppIcon";
-import { formatWeight } from "@/lib/format";
+import Link from "next/link";
+import { formatWeight, ordinal } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -85,13 +86,78 @@ function SectionTitle({ children }: { children: ReactNode }) {
 
 const pct = (v: number | null) => (v == null ? "No weigh-ins yet" : `${v.toFixed(1)}%`);
 
-export default async function LeaderboardPage() {
+type BoardDef = { title: string; subtitle?: string; icon: AppIconName | "medal"; rows: Row[] };
+
+function BoardIcon({ icon, size }: { icon: AppIconName | "medal"; size: number }) {
+  return icon === "medal" ? (
+    <span className="leading-none text-center" style={{ fontSize: size * 0.75, width: size }}>
+      🏅
+    </span>
+  ) : (
+    <AppIcon name={icon} size={size} />
+  );
+}
+
+/**
+ * "My stats" — one compact card with just the signed-in person's numbers
+ * and their place on every board, laid out to fit one phone screenshot.
+ */
+function MyStats({ sections, me, today }: { sections: { title: string; boards: BoardDef[] }[]; me: MemberStats; today: string }) {
+  const dateLabel = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(
+    new Date(`${today}T00:00:00Z`)
+  );
+  return (
+    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+      <div className="flex items-center gap-3 px-4 py-3 bg-green-700 text-white">
+        <Avatar photoUrl={me.photoUrl} displayName={me.displayName} size={48} />
+        <div>
+          <p className="font-extrabold text-lg leading-tight">{me.displayName}</p>
+          <p className="text-xs text-green-100 leading-tight">Faith &amp; Wellness Challenge · {dateLabel}</p>
+        </div>
+      </div>
+      {sections.map((section) => (
+        <div key={section.title}>
+          <p className="px-4 pt-2.5 pb-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">{section.title}</p>
+          <ul>
+            {section.boards.map((b) => {
+              const mine = b.rows.find((r) => r.member.id === me.id)!;
+              const ranked = b.rows.filter((r) => r.value != null);
+              const place = mine.value == null ? null : 1 + ranked.filter((o) => o.value! > mine.value!).length;
+              return (
+                <li key={b.title} className="flex items-center gap-2.5 px-4 py-1.5">
+                  <BoardIcon icon={b.icon} size={26} />
+                  <span className="flex-1 text-sm text-slate-700 truncate">{b.title}</span>
+                  <span className="text-sm font-bold text-slate-900">{mine.display}</span>
+                  <span
+                    className={`w-11 text-center text-[11px] font-bold rounded-full py-0.5 ${
+                      place == null ? "text-slate-400" : (PLACE_STYLES[place - 1] ?? "bg-slate-100 text-slate-600")
+                    }`}
+                  >
+                    {place == null ? "–" : ordinal(place)}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+      <p className="px-4 py-2 text-[11px] text-slate-400 border-t border-slate-100 mt-1">
+        Place is out of {sections[0]?.boards[0]?.rows.length ?? 0} family members.
+      </p>
+    </div>
+  );
+}
+
+export default async function LeaderboardPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const profile = await getCurrentProfile();
   if (!profile) redirect("/");
+  const { view } = await searchParams;
+  const mine = view === "me";
 
   const stats = await getHouseholdStats(profile.id);
   const members = stats.members;
   const meId = profile.id;
+  const me = members.find((m) => m.id === meId)!;
 
   const count = (pick: (m: MemberStats) => number): Row[] =>
     members.map((m) => ({ member: m, value: pick(m), display: String(pick(m)) }));
@@ -115,6 +181,66 @@ export default async function LeaderboardPage() {
   const percent = (pick: (m: MemberStats) => number | null): Row[] =>
     members.map((m) => ({ member: m, value: pick(m), display: pct(pick(m)) }));
 
+  const sections: { title: string; boards: BoardDef[] }[] = [
+    {
+      title: "This month",
+      boards: [
+        { title: "Monthly Versus", subtitle: "Daily Challenges completed this month. Most at month's end wins.", icon: "versus", rows: count((m) => m.thisMonthChallenges) },
+        { title: "Weekly % Lost", subtitle: "Percent of body weight lost this week so far.", icon: "percent-lost", rows: percent((m) => m.weekPctLost) },
+        { title: "Monthly % Lost", subtitle: "Percent of body weight lost this month so far.", icon: "percent-lost", rows: percent((m) => m.monthPctLost) },
+      ],
+    },
+    {
+      title: "Trophies",
+      boards: [
+        { title: "All-Time Trophies", subtitle: "Every trophy and milestone.", icon: "all-time-leader", rows: count((m) => m.trophies.allTime) },
+        { title: "Daily Trophies", icon: "daily-trophy", rows: count((m) => m.trophies.daily) },
+        { title: "Weekly Trophies", icon: "weekly-trophy", rows: count((m) => m.trophies.weekly) },
+        { title: "Monthly Trophies", icon: "monthly-trophy", rows: count((m) => m.trophies.monthly) },
+        { title: "Versus Wins", subtitle: "All head-to-head wins.", icon: "versus", rows: count((m) => m.trophies.versusTotal) },
+        { title: "Milestones", subtitle: "One for every 1% of starting weight lost.", icon: "medal", rows: count((m) => m.trophies.milestones) },
+      ],
+    },
+    {
+      title: "Streaks",
+      boards: [
+        { title: "Water", subtitle: "Longest streak of 4/4 days. 🔥 shows a streak going right now.", icon: "water", rows: streak((m) => m.streaks.water) },
+        { title: "Devotion", subtitle: "Longest streak of devotion days.", icon: "devotion-bible", rows: streak((m) => m.streaks.devotion) },
+        { title: "Exercise", subtitle: "Longest streak of exercise days.", icon: "exercise", rows: streak((m) => m.streaks.exercise) },
+      ],
+    },
+    {
+      title: "Weight loss",
+      boards: [
+        { title: "Total % Lost", subtitle: "Since each person's first weigh-in.", icon: "percent-to-goal", rows: percent((m) => m.overallPctLost) },
+        {
+          title: "Pounds Lost",
+          icon: "weight-scale",
+          rows: members.map((m) => ({
+            member: m,
+            value: m.lbsLost,
+            display: m.lbsLost == null ? "No weigh-ins yet" : `${formatWeight(m.lbsLost)} lb`,
+          })),
+        },
+        {
+          title: "BMI Drop",
+          subtitle: "How far BMI has come down since the start.",
+          icon: "bmi",
+          rows: members.map((m) => ({
+            member: m,
+            value: m.bmiChange,
+            display: m.bmiChange == null ? "Height needed" : `${m.bmiChange.toFixed(1)} (now ${m.currentBmi!.toFixed(1)})`,
+          })),
+        },
+      ],
+    },
+  ];
+
+  const tab = (active: boolean) =>
+    `flex-1 text-center rounded-full py-1.5 text-sm font-semibold transition ${
+      active ? "bg-green-600 text-white" : "text-slate-600"
+    }`;
+
   return (
     <div className="flex-1 flex flex-col">
       <AppHeader />
@@ -122,68 +248,27 @@ export default async function LeaderboardPage() {
         <div className="w-full max-w-sm space-y-2.5">
           <h1 className="font-extrabold text-2xl text-slate-900 leading-tight">Leaderboard</h1>
 
-          <SectionTitle>This month</SectionTitle>
-          <Board
-            title="Monthly Versus"
-            subtitle="Daily Challenges completed this month. Most at month's end wins."
-            icon="versus"
-            rows={count((m) => m.thisMonthChallenges)}
-            meId={meId}
-          />
-          <Board
-            title="Weekly % Lost"
-            subtitle="Percent of body weight lost this week so far."
-            icon="percent-lost"
-            rows={percent((m) => m.weekPctLost)}
-            meId={meId}
-          />
-          <Board
-            title="Monthly % Lost"
-            subtitle="Percent of body weight lost this month so far."
-            icon="percent-lost"
-            rows={percent((m) => m.monthPctLost)}
-            meId={meId}
-          />
+          <div className="flex gap-1 rounded-full bg-white border border-slate-200 p-1">
+            <Link href="/leaderboard" className={tab(!mine)} scroll={false}>
+              Group stats
+            </Link>
+            <Link href="/leaderboard?view=me" className={tab(mine)} scroll={false}>
+              My stats
+            </Link>
+          </div>
 
-          <SectionTitle>Trophies</SectionTitle>
-          <Board title="All-Time Trophies" subtitle="Every trophy and milestone." icon="all-time-leader" rows={count((m) => m.trophies.allTime)} meId={meId} />
-          <Board title="Daily Trophies" icon="daily-trophy" rows={count((m) => m.trophies.daily)} meId={meId} />
-          <Board title="Weekly Trophies" icon="weekly-trophy" rows={count((m) => m.trophies.weekly)} meId={meId} />
-          <Board title="Monthly Trophies" icon="monthly-trophy" rows={count((m) => m.trophies.monthly)} meId={meId} />
-          <Board title="Versus Wins" subtitle="All head-to-head wins." icon="versus" rows={count((m) => m.trophies.versusTotal)} meId={meId} />
-          <Board title="Milestones" subtitle="One for every 1% of starting weight lost." icon="medal" rows={count((m) => m.trophies.milestones)} meId={meId} />
-
-          <SectionTitle>Streaks</SectionTitle>
-          <Board title="Water" subtitle="Longest streak of 4/4 days. 🔥 shows a streak going right now." icon="water" rows={streak((m) => m.streaks.water)} meId={meId} />
-          <Board title="Devotion" subtitle="Longest streak of devotion days." icon="devotion-bible" rows={streak((m) => m.streaks.devotion)} meId={meId} />
-          <Board title="Exercise" subtitle="Longest streak of exercise days." icon="exercise" rows={streak((m) => m.streaks.exercise)} meId={meId} />
-
-          <SectionTitle>Weight loss</SectionTitle>
-          <Board title="Total % Lost" subtitle="Since each person's first weigh-in." icon="percent-to-goal" rows={percent((m) => m.overallPctLost)} meId={meId} />
-          <Board
-            title="Pounds Lost"
-            icon="weight-scale"
-            rows={members.map((m) => ({
-              member: m,
-              value: m.lbsLost,
-              display: m.lbsLost == null ? "No weigh-ins yet" : `${formatWeight(m.lbsLost)} lb`,
-            }))}
-            meId={meId}
-          />
-          <Board
-            title="BMI Drop"
-            subtitle="How far BMI has come down since the start."
-            icon="bmi"
-            rows={members.map((m) => ({
-              member: m,
-              value: m.bmiChange,
-              display:
-                m.bmiChange == null
-                  ? "Height needed"
-                  : `${m.bmiChange.toFixed(1)} (now ${m.currentBmi!.toFixed(1)})`,
-            }))}
-            meId={meId}
-          />
+          {mine ? (
+            <MyStats sections={sections} me={me} today={stats.today} />
+          ) : (
+            sections.map((section) => (
+              <div key={section.title} className="space-y-2.5">
+                <SectionTitle>{section.title}</SectionTitle>
+                {section.boards.map((b) => (
+                  <Board key={b.title} title={b.title} subtitle={b.subtitle} icon={b.icon} rows={b.rows} meId={meId} />
+                ))}
+              </div>
+            ))
+          )}
         </div>
       </main>
       <BottomNav />

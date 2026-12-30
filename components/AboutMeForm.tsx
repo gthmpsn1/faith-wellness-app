@@ -13,7 +13,9 @@ export function AboutMeForm({
 }: {
   initial: {
     displayName: string;
-    currentWeightLb: number | null;
+    startingWeightLb: number | null;
+    startDate: string | null;
+    updatedAt: string | null;
     goalWeightLb: number | null;
     heightIn: number | null;
     age: number | null;
@@ -24,7 +26,7 @@ export function AboutMeForm({
   const router = useRouter();
   const str = (v: number | null) => (v != null ? String(v) : "");
   const [name, setName] = useState(initial.displayName);
-  const [current, setCurrent] = useState(str(initial.currentWeightLb));
+  const [start, setStart] = useState(str(initial.startingWeightLb));
   const [goal, setGoal] = useState(str(initial.goalWeightLb));
   const [feet, setFeet] = useState(initial.heightIn ? String(Math.floor(initial.heightIn / 12)) : "");
   const [inches, setInches] = useState(initial.heightIn ? String(Math.round(initial.heightIn % 12)) : "");
@@ -42,7 +44,7 @@ export function AboutMeForm({
     startTransition(async () => {
       const result = await setAboutMe({
         displayName: name,
-        currentWeightLb: current ? parseFloat(current) : null,
+        startingWeightLb: start ? parseFloat(start) : null,
         goalWeightLb: goal ? parseFloat(goal) : null,
         heightIn,
         age: age ? parseInt(age, 10) : null,
@@ -60,7 +62,20 @@ export function AboutMeForm({
 
   return (
     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 space-y-3">
-      <h3 className="font-bold text-base text-slate-800">About me</h3>
+      <div className="flex items-baseline justify-between gap-2">
+        <h3 className="font-bold text-base text-slate-800">About me</h3>
+        {initial.updatedAt && (
+          <span className="text-[11px] text-slate-400">
+            Last updated{" "}
+            {new Intl.DateTimeFormat("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+              timeZone: "America/Los_Angeles",
+            }).format(new Date(initial.updatedAt))}
+          </span>
+        )}
+      </div>
 
       <label className="block text-xs text-slate-500">
         Name (what you want to be called)
@@ -69,14 +84,24 @@ export function AboutMeForm({
 
       <div className="grid grid-cols-2 gap-3">
         <label className="block text-xs text-slate-500">
-          Current weight (lbs)
-          <input type="number" inputMode="decimal" step="0.1" value={current} onChange={(e) => setCurrent(e.target.value)} className={inputClass} />
+          Starting weight (lbs)
+          <input type="number" inputMode="decimal" step="0.1" value={start} onChange={(e) => setStart(e.target.value)} className={inputClass} />
         </label>
         <label className="block text-xs text-slate-500">
           Goal weight (lbs)
           <input type="number" inputMode="decimal" step="0.1" value={goal} onChange={(e) => setGoal(e.target.value)} className={inputClass} />
         </label>
       </div>
+
+      {initial.startDate && (
+        <p className="text-[11px] text-slate-400 -mt-1">
+          Starting weight is your first weigh-in, on{" "}
+          {new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(
+            new Date(`${initial.startDate}T00:00:00Z`)
+          )}
+          .
+        </p>
+      )}
 
       <div className="block text-xs text-slate-500">
         Height

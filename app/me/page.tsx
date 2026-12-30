@@ -8,6 +8,7 @@ import { LockButton } from "@/components/LockButton";
 import { AppHeader } from "@/components/AppHeader";
 import { BottomNav } from "@/components/BottomNav";
 import { AboutMeForm } from "@/components/AboutMeForm";
+import { ResetDataButton, DeleteAccountButton, ChangePinCard } from "@/components/DangerZone";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,6 @@ export default async function MePage() {
     getWeightHistory(),
   ]);
 
-  const latest = history.points[history.points.length - 1];
 
   return (
     <div className="flex-1 flex flex-col">
@@ -54,7 +54,9 @@ export default async function MePage() {
           <AboutMeForm
             initial={{
               displayName: profile.display_name,
-              currentWeightLb: latest?.weightLb ?? null,
+              startingWeightLb: history.startingWeightLb,
+              startDate: history.points[0]?.loggedDate ?? null,
+              updatedAt: profile.updated_at ? new Date(profile.updated_at).toISOString() : null,
               goalWeightLb: history.goalWeightLb,
               heightIn: history.heightIn,
               age: profile.age == null ? null : Number(profile.age),
@@ -67,6 +69,10 @@ export default async function MePage() {
             <span className="font-semibold text-slate-700">Not you?</span>
             <LockButton />
           </div>
+
+          <ChangePinCard />
+          <ResetDataButton />
+          <DeleteAccountButton />
         </div>
       </main>
       <BottomNav />
