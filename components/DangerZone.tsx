@@ -70,8 +70,8 @@ export function ResetDataButton() {
     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 space-y-2">
       <h3 className="font-bold text-base text-slate-800">Start over</h3>
       <p className="text-xs text-slate-500">
-        Clears all your weigh-ins, daily check-offs, milestones and trophies, as if today is your first day. Your profile,
-        photo and PIN stay.
+        Clears all your weigh-ins, daily check-offs, milestones, trophies and About me info, as if today is your first
+        day. Your name, photo and PIN stay.
       </p>
       <button
         type="button"
@@ -84,7 +84,7 @@ export function ResetDataButton() {
         <ConfirmBox
           word="RESET"
           button="Reset my data"
-          warning="All your weigh-ins, daily check-offs, milestones and trophies will be erased for good."
+          warning="All your weigh-ins, daily check-offs, milestones, trophies and About me info (goal weight, height, age, sex, weekly pace) will be erased for good."
           onCancel={() => setOpen(false)}
           onConfirm={async (text) => {
             const result = await resetMyData(text);

@@ -14,9 +14,10 @@ async function requireProfileId(): Promise<string> {
 
 /**
  * Wipes the signed-in person's challenge data, as if it's their first
- * day: weigh-ins, daily taps, old weekly workout taps and milestones.
- * Trophies are computed from that data, so they go too. The profile,
- * photo, PIN and About me info stay. Can't be undone.
+ * day: weigh-ins, daily taps, old weekly workout taps, milestones and the
+ * About me info (goal weight, weekly pace, height, age, sex). Trophies
+ * are computed from that data, so they go too. Only what's needed to
+ * sign in stays: name, photo and PIN. Can't be undone.
  */
 export async function resetMyData(confirmText: string): Promise<ActionResult> {
   if (confirmText.trim().toUpperCase() !== "RESET") {
@@ -28,7 +29,12 @@ export async function resetMyData(confirmText: string): Promise<ActionResult> {
   await sql`delete from daily_habit_logs where profile_id = ${profileId}`;
   await sql`delete from workout_taps where profile_id = ${profileId}`;
   await sql`delete from milestones_earned where profile_id = ${profileId}`;
-  await sql`update profiles set starting_weight_lb = null where id = ${profileId}`;
+  await sql`
+    update profiles
+    set starting_weight_lb = null, goal_weight_lb = null, weekly_pace_lb = null,
+        height_in = null, age = null, sex = null
+    where id = ${profileId}
+  `;
 
   return { ok: true, data: undefined };
 }
