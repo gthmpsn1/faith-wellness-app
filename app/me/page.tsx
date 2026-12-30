@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getCurrentProfile } from "@/lib/profiles";
 import { getPendingPinResetCount } from "@/app/actions/pin-reset";
 import { getWeightHistory } from "@/app/actions/weighin";
-import { Avatar } from "@/components/Avatar";
+import { ProfilePhotoPicker } from "@/components/ProfilePhotoPicker";
 import { LockButton } from "@/components/LockButton";
 import { AppHeader } from "@/components/AppHeader";
 import { BottomNav } from "@/components/BottomNav";
@@ -28,7 +28,7 @@ export default async function MePage() {
       <main className="flex-1 flex flex-col items-center px-4 pt-6 pb-28">
         <div className="w-full max-w-sm space-y-4">
           <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-5 flex flex-col items-center text-center">
-            <Avatar photoUrl={profile.photo_url} displayName={profile.display_name} size={88} />
+            <ProfilePhotoPicker photoUrl={profile.photo_url} displayName={profile.display_name} />
             <h1 className="font-bold text-lg mt-3">{profile.display_name}</h1>
             {profile.is_admin && (
               <span className="mt-1 text-xs font-medium text-amber-700 bg-amber-100 rounded-full px-2.5 py-0.5">
