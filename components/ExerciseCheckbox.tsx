@@ -34,7 +34,7 @@ export function ExerciseCheckbox({ initialDone }: { initialDone: boolean }) {
     <ChallengeRow
       icon="exercise"
       title="Exercise"
-      subtitle="Get a workout in today."
+      subtitle="Get a 30-minute workout in today"
       done={done}
       onTap={isPending ? undefined : toggle}
     />

@@ -1,6 +1,6 @@
 "use server";
 
-import { del } from "@vercel/blob";
+import { put, del } from "@vercel/blob";
 import bcrypt from "bcryptjs";
 import { sql } from "@/lib/db";
 import { getSessionProfileId, clearSession } from "@/lib/session";
@@ -90,4 +90,41 @@ export async function changeMyPin(newPin: string, confirmPin: string): Promise<A
   const pinHash = await bcrypt.hash(newPin, 10);
   await sql`update profiles set pin_hash = ${pinHash}, needs_pin_reset = false where id = ${profileId}`;
   return { ok: true, data: undefined };
+}
+
+/**
+ * Replaces the signed-in person's profile photo. The browser shrinks the
+ * picture first (lib/shrink-photo.ts), same as at signup. The old photo
+ * is removed from storage after the new one is saved.
+ */
+export async function changeMyPhoto(formData: FormData): Promise<ActionResult<{ photoUrl: string }>> {
+  const profileId = await requireProfileId();
+  const photo = formData.get("photo");
+  if (!(photo instanceof File) || photo.size === 0) {
+    return { ok: false, error: "Pick a photo first." };
+  }
+  if (!photo.type.startsWith("image/")) {
+    return { ok: false, error: "That file isn't a picture." };
+  }
+  if (photo.size > 8 * 1024 * 1024) {
+    return { ok: false, error: "That photo is too big. Try a smaller one." };
+  }
+
+  const old = await sql`select photo_url from profiles where id = ${profileId}`;
+  const oldUrl = (old[0]?.photo_url as string | null) ?? null;
+
+  const blob = await put(`profile-photos/${crypto.randomUUID()}-${photo.name}`, photo, {
+    access: "public",
+    addRandomSuffix: false,
+  });
+  await sql`update profiles set photo_url = ${blob.url}, updated_at = now() where id = ${profileId}`;
+
+  if (oldUrl && oldUrl !== blob.url) {
+    try {
+      await del(oldUrl);
+    } catch {
+      // Best effort: a leftover old file doesn't affect the app.
+    }
+  }
+  return { ok: true, data: { photoUrl: blob.url } };
 }
