@@ -60,7 +60,7 @@ export type MemberStats = {
   displayName: string;
   photoUrl: string;
   trophies: TrophySummary;
-  streaks: { water: Streak; devotion: Streak; exercise: Streak };
+  streaks: { water: Streak; weighIn: Streak; devotion: Streak; exercise: Streak };
   thisWeek: { waterDays: number; weightDays: number; devotionDays: number; exerciseDays: number };
   thisMonthChallenges: number;
   thisMonthCompletedDays: number[]; // day-of-month numbers
@@ -382,6 +382,7 @@ export async function getHouseholdStats(profileId: string): Promise<HouseholdSta
       },
       streaks: {
         water: streakFor(r.water, today),
+        weighIn: streakFor(r.weighInDates, today),
         devotion: streakFor(r.devotion, today),
         exercise: streakFor(r.exercise, today),
       },
