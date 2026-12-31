@@ -233,7 +233,8 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
   ];
 
   const streaks: BoardDef[] = [
-    { title: "Water", subtitle: "Longest streak of 4/4 days. 🔥 shows a streak going right now.", icon: "water", rows: streak((m) => m.streaks.water) },
+    { title: "Weigh-in", subtitle: "Longest streak of days with a weigh-in. 🔥 shows a streak going right now.", icon: "weight-scale", rows: streak((m) => m.streaks.weighIn) },
+    { title: "Water", subtitle: "Longest streak of 4/4 days.", icon: "water", rows: streak((m) => m.streaks.water) },
     { title: "Devotion", subtitle: "Longest streak of devotion days.", icon: "devotion-bible", rows: streak((m) => m.streaks.devotion) },
     { title: "Exercise", subtitle: "Longest streak of exercise days.", icon: "exercise", rows: streak((m) => m.streaks.exercise) },
   ];
